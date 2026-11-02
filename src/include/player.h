@@ -1,0 +1,15 @@
+#ifndef PLAYER_H
+#define PLAYER_H
+
+#include <SDL3/SDL.h>
+#include "sys/global.h"
+
+typedef struct
+{
+	SDL_FRect pos;
+}Player;
+
+u0 init_player( Player * player, i32 x, i32 y, i32 w, i32 h );
+u0 render_player( Player * player, SDL_Renderer * renderer );
+
+#endif

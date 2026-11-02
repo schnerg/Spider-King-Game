@@ -3,6 +3,7 @@
 
 #include <SDL3/SDL.h>
 #include "sys/global.h"
+#include "player.h"
 
 typedef struct
 {
@@ -10,6 +11,10 @@ typedef struct
 	i32 width, height;
 	SDL_Window * window;
 	SDL_Renderer * renderer;
+	
+	Player player;
+
+
 }State;
 
 #endif
