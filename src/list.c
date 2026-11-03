@@ -1,0 +1,28 @@
+#include "include/list.h"
+
+
+u0 init_list( List * list, i32 item_size )
+{
+	list->item_size = item_size;
+	list->items = NULL;
+	list->count = 0;
+	list->capacity = 0;
+	list->index = 0;
+	return;
+}
+
+u0 append_to_list( List * list, u0 * item )
+{
+	if( NULL == list->items )
+	{
+		list->items = calloc( 1, list->item_size );
+		list->capacity = 1;
+	}
+	else if( list->capacity <= list->count )
+	{
+		list->capacity *= 2;
+		list->items = realloc( list->items, list->item_size * list->capacity );
+	}
+	list->items[list->count++] = item;
+	return;
+}

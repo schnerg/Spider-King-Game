@@ -14,6 +14,12 @@ u0 events( State * state )
 			{
 				state->app_info.running = false;
 			}break;
+			case SDL_EVENT_KEY_DOWN:
+			{
+				if( e.key.key == SDLK_SPACE )
+					setup_dungeon( &state->dungeon );
+
+			}break;
 			default:
 			{
 			}break;
@@ -22,7 +28,7 @@ u0 events( State * state )
 
 	keys = SDL_GetKeyboardState( &numkeys);
 
-	if( NULL != numkeys )
+	if( numkeys > 0 )
 	{
 		if( keys[SDL_SCANCODE_D] )
 			state->player.pos.x += state->player.speed * state->app_info.delta_time;
