@@ -7,6 +7,7 @@ u0 init_player( Player * player, i32 x, i32 y, i32 w, i32 h )
 	player->pos.y = y;
 	player->pos.w = w;
 	player->pos.h = h;
+	player->speed = 0.5;
 	return;
 }
 

@@ -7,6 +7,7 @@
 typedef struct
 {
 	SDL_FRect pos;
+	f64 speed;
 }Player;
 
 u0 init_player( Player * player, i32 x, i32 y, i32 w, i32 h );
