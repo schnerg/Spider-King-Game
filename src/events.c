@@ -18,7 +18,6 @@ u0 events( State * state )
 			{
 				if( e.key.key == SDLK_SPACE )
 					setup_dungeon( &state->dungeon );
-
 			}break;
 			default:
 			{

@@ -9,7 +9,8 @@ u0 tick( State * state )
 }
 
 
-i32 main( i32 argc, char * argv[] )
+//i32 main( i32 argc, char * argv[] )
+i32 main( u0 )
 {	
 	State state;
 	i32 fps_count = 0;	

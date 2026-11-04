@@ -5,6 +5,7 @@
 #include "sys/global.h"
 #include "state.h"
 #include "app_info.h"
+#include "textures.h"
 
 u0 init( State * state );
 

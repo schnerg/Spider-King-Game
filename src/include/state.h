@@ -6,6 +6,7 @@
 #include "app_info.h"
 #include "player.h"
 #include "dungeon.h"
+#include "textures.h"
 
 
 typedef struct
@@ -15,6 +16,7 @@ typedef struct
 	SDL_Window * window;
 	SDL_Renderer * renderer;
 	Player player;
+	Textures textures;
 }State;
 
 #endif
