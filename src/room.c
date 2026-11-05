@@ -82,3 +82,9 @@ u0 render_room( Room * room, Textures * textures, SDL_Renderer * renderer )
 	}
 	return;
 }
+
+
+u0 update_room()
+{
+	return;
+}

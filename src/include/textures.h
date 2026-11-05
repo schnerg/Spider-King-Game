@@ -10,16 +10,24 @@ extern enum
 {
 	EMPTY_TILE = 0,
 	BRICK_WALL
-}Frames;
+}Tiles;
+
+extern enum
+{
+	SPIDER_EATER_F0 = 0,
+	RAT_F0,
+}Sprites;
 
 
 typedef struct
 {
 	SDL_FRect src;
 	SDL_Texture * sheet;
+	SDL_Texture * sprites;
 }Textures;
 
 u0 set_src_rect( SDL_FRect * src, i32 index );
+
 u0 init_textures( Textures * textures, SDL_Renderer * renderer );
 
 #endif

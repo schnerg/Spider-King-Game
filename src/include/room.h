@@ -9,6 +9,7 @@
 #include "doorway.h"
 
 #define ROOM_WIDTH SCREEN_WIDTH / TILE_SIZE
+
 #define ROOM_HEIGHT SCREEN_HEIGHT / TILE_SIZE
 
 extern enum

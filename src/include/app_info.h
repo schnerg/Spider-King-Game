@@ -3,8 +3,11 @@
 
 #include "sys/global.h"
 
-#define SCREEN_WIDTH 800
-#define SCREEN_HEIGHT 640
+// aspect ration 16:9
+
+#define SCREEN_WIDTH 640
+#define SCREEN_HEIGHT 360
+
 
 typedef struct
 {	
