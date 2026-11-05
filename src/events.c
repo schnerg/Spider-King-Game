@@ -16,8 +16,8 @@ u0 events( State * state )
 			}break;
 			case SDL_EVENT_KEY_DOWN:
 			{
-				if( e.key.key == SDLK_SPACE )
-					setup_dungeon( &state->dungeon );
+			//	if( e.key.key == SDLK_SPACE )
+			//		setup_dungeon( &state->dungeon );
 			}break;
 			default:
 			{

@@ -7,7 +7,6 @@ struct Room;
 
 typedef struct
 {	
-	bool is_doorway;
 	bool open;
 	struct Room * room;
 }Doorway;

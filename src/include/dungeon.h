@@ -2,6 +2,8 @@
 #define DUNGEON_H
 
 #include "sys/global.h"
+#include "textures.h"
+#include "tools.h"
 #include "room.h"
 #include "list.h"
 
@@ -15,10 +17,12 @@
 typedef struct
 {
 	Player * player;
+	// Dungeon generation stuff
 	i32 room_count;
 	List queue;
 	List end_rooms;
-	List spawned_rooms;
+	//List spawned_rooms;
+	// other stuff	
 	Room * rooms[NUM_OF_POSSIBLE_ROOMS];
 	i8 layout[NUM_OF_POSSIBLE_ROOMS];
 	i32 start_room;
@@ -26,6 +30,8 @@ typedef struct
 	Room * next_room;
 }Dungeon;
 
+u0 render_dungeon( Dungeon * dungeon, Textures * textures, SDL_Renderer * renderer );
+u0 init_dungeon( Dungeon * dungeon );
 u0 setup_dungeon( Dungeon * dungeon );
 
 #endif
