@@ -7,7 +7,7 @@
 
 #define SCREEN_WIDTH 640
 #define SCREEN_HEIGHT 360
-
+#define CELL_SIZE 32
 
 typedef struct
 {	

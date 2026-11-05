@@ -8,9 +8,9 @@
 #include "tile.h"
 #include "doorway.h"
 
-#define ROOM_WIDTH SCREEN_WIDTH / TILE_SIZE
+#define ROOM_WIDTH SCREEN_WIDTH / CELL_SIZE 
 
-#define ROOM_HEIGHT SCREEN_HEIGHT / TILE_SIZE
+#define ROOM_HEIGHT SCREEN_HEIGHT / CELL_SIZE 
 
 extern enum
 {

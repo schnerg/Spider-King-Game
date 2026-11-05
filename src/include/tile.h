@@ -3,7 +3,6 @@
 
 #include "sys/global.h"
 
-#define TILE_SIZE 32
 
 typedef struct
 {

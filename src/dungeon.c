@@ -110,7 +110,7 @@ u0 generate_dungeon_layout( Dungeon * dungeon )
 		setup_dungeon( dungeon );
 		return;
 	}
-	printf("---------------\n");
+	
 	for( i32 y = 0; y < DUNGEON_HEIGHT; y++ )
 	{
 		for( i32 x = 0; x < DUNGEON_WIDTH; x++ )
@@ -118,14 +118,14 @@ u0 generate_dungeon_layout( Dungeon * dungeon )
 			index = y * DUNGEON_WIDTH + x;
 			if( 0 == dungeon->layout[index] )
 				printf(".");
+			else if( index == dungeon->start_room )
+				printf("@");
 			else
 				printf("#");
 		}
 		printf( "\n" );
 	}
 
-//	for( i32 i = 0; i < NUM_OF_POSSIBLE_ROOMS; i++ )
-//		dungeon->layout[i] = 0;
 	for( i32 i = 0; i < dungeon->queue.count; i++ )
 		free( dungeon->queue.items[i] );
 	for( i32 i = 0; i < dungeon->end_rooms.count; i++ )
@@ -138,7 +138,7 @@ u0 generate_dungeon_layout( Dungeon * dungeon )
 	for( i32 i = 0; i < NUM_OF_POSSIBLE_ROOMS; i++ )
 	{
 		if( 0 < dungeon->layout[i] )
-			dungeon->rooms[i] = generate_room( dungeon->layout, index, DUNGEON_WIDTH, DUNGEON_HEIGHT );
+			dungeon->rooms[i] = generate_room( dungeon->layout, i, DUNGEON_WIDTH, DUNGEON_HEIGHT );
 	}
 	dungeon->current_room = dungeon->rooms[dungeon->start_room];
 	return;

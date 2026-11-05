@@ -18,15 +18,27 @@ Room * generate_room( i8 * layout, i32 index, i32 dungeon_width, i32 dungeon_hei
 	// check if needs doorway	
 	for( i32 i = 0; i < 4; i++ )
 		room->doors[i] = NULL;
-	if( index > 1 && layout[index - 1] != 0 )
-		room->doors[DOOR_LEFT] = calloc( 1, sizeof( Doorway ) );
-	if( index < num_of_possible_rooms - 1 && layout[index + 1] != 0 )
-		room->doors[DOOR_RIGHT] = calloc( 1, sizeof( Doorway ) );
-	if( index < num_of_possible_rooms - 1 - dungeon_width && layout[index + dungeon_width] != 0 )
-		room->doors[DOOR_DOWN] = calloc( 1, sizeof( Doorway ) );
-	if( index > dungeon_width && layout[index - dungeon_width] != 0 )
-		room->doors[DOOR_UP] = calloc( 1, sizeof( Doorway ) );
 	
+	// check left
+	if( index > 1 && layout[index - 1] != 0 )
+		room->doors[DOOR_LEFT] = init_doorway( 0, ( ROOM_HEIGHT / 2 ) * CELL_SIZE );
+
+	// check right 
+	if( index < num_of_possible_rooms  && layout[index + 1] != 0 )
+		room->doors[DOOR_RIGHT] = init_doorway( ( ROOM_WIDTH - 1 ) * CELL_SIZE , ( ROOM_HEIGHT / 2 ) * CELL_SIZE );
+
+
+
+	// check down 
+	if( index < num_of_possible_rooms - dungeon_width && layout[index + dungeon_width] != 0 )
+		room->doors[DOOR_DOWN] = init_doorway( ( ROOM_WIDTH / 2 ) * CELL_SIZE,  ( ROOM_HEIGHT - 1 ) * CELL_SIZE );
+
+	// check up
+	if( index > dungeon_width && layout[index - dungeon_width] != 0 )
+		room->doors[DOOR_UP] = init_doorway( ( ROOM_WIDTH / 2 ) * CELL_SIZE, 0 );
+
+
+
 	//generate walls && floors; TILES
 	for( i32 y = 0; y < ROOM_HEIGHT; y++  )
 	{
@@ -60,12 +72,10 @@ Room * generate_room( i8 * layout, i32 index, i32 dungeon_width, i32 dungeon_hei
 }
 
 
-
-
 u0 render_room( Room * room, Textures * textures, SDL_Renderer * renderer )
 {
 	SDL_SetRenderDrawColor( renderer, 0, 0, 0, 255 );
-	SDL_FRect dest = { 0, 0, TILE_SIZE, TILE_SIZE };
+	SDL_FRect dest = { 0, 0, CELL_SIZE, CELL_SIZE };
 	i32 id;
 	for( i32 y = 0; y < ROOM_HEIGHT; y++ )
 	{
@@ -73,11 +83,28 @@ u0 render_room( Room * room, Textures * textures, SDL_Renderer * renderer )
 		{
 			id = room->tiles[y * ROOM_WIDTH + x].id;
 			set_src_rect( &textures->src, id );
-			init_rect( &dest, x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE );
+			init_rect( &dest, x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE );
 			if( EMPTY_TILE == id )
 				SDL_RenderFillRect( renderer, &dest );
 			else
 				SDL_RenderTexture( renderer, textures->sheet, &textures->src, &dest );
+		}
+	}
+	// render_doors()
+	for( i32 i = 0; i < 4; i++ )
+	{
+		if( NULL != room->doors[i] )
+		{
+			if( room->doors[i]->open )
+			{
+				set_src_rect( &textures->src, DOORWAY_OPEN );
+				SDL_RenderTexture( renderer, textures->sprites, &textures->src, &room->doors[i]->pos );
+			}
+			else if( !room->doors[i]->open )
+			{
+				set_src_rect( &textures->src, DOORWAY_CLOSED );
+				SDL_RenderTexture( renderer, textures->sprites, &textures->src, &room->doors[i]->pos );
+			}
 		}
 	}
 	return;

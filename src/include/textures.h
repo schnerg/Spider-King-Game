@@ -16,6 +16,8 @@ extern enum
 {
 	SPIDER_EATER_F0 = 0,
 	RAT_F0,
+	DOORWAY_CLOSED,
+	DOORWAY_OPEN
 }Sprites;
 
 
