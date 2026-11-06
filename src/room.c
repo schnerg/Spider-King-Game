@@ -64,8 +64,8 @@ Room * generate_room( i8 * layout, i32 index, i32 dungeon_width, i32 dungeon_hei
 				init_tile( &room->tiles[ y * ROOM_WIDTH + x], BRICK_WALL);
 			else if( ROOM_HEIGHT - 1  == y )//bottom wall
 				init_tile( &room->tiles[ y * ROOM_WIDTH + x], BRICK_WALL );
-			else // all other tiles
-				init_tile( &room->tiles[ y * ROOM_WIDTH + x], EMPTY_TILE );
+			else // random floor tiles
+				init_tile( &room->tiles[ y * ROOM_WIDTH + x], rand_in_range( STONE_FLOOR_F0, STONE_FLOOR_F1 ) );
 		}
 	}
 	return room;

@@ -9,7 +9,9 @@
 extern enum
 {
 	EMPTY_TILE = 0,
-	BRICK_WALL
+	BRICK_WALL,
+	STONE_FLOOR_F0,
+	STONE_FLOOR_F1
 }Tiles;
 
 extern enum
