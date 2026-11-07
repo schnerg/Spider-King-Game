@@ -2,10 +2,13 @@
 #define DUNGEON_H
 
 #include "sys/global.h"
+#include "app_info.h"
 #include "textures.h"
 #include "tools.h"
 #include "room.h"
 #include "list.h"
+#include "animations.h"
+
 
 #define MIN_ROOMS 7 
 #define MAX_ROOMS 15
@@ -23,15 +26,22 @@ typedef struct
 	List end_rooms;
 	//List spawned_rooms;
 	// other stuff	
+	Animation transition;
+	
 	Room * rooms[NUM_OF_POSSIBLE_ROOMS];
 	i8 layout[NUM_OF_POSSIBLE_ROOMS];
 	i32 start_room;
+	i32 transition_dir;
+	i32 current_room_index;
+	i32 next_room_index;
 	Room * current_room;
 	Room * next_room;
 }Dungeon;
 
 u0 render_dungeon( Dungeon * dungeon, Textures * textures, SDL_Renderer * renderer );
-u0 init_dungeon( Dungeon * dungeon );
+//u0 init_dungeon( Dungeon * dungeon );
+u0 update_dungeon( Dungeon * dungeon,  App_info * app_info );
+u0 init_dungeon( Dungeon * dungeon, Player * player );
 u0 setup_dungeon( Dungeon * dungeon );
 
 #endif

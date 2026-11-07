@@ -2,14 +2,19 @@
 
 u0 generate_dungeon_layout( Dungeon * dungeon );
 
-
-u0 init_dungeon( Dungeon * dungeon )
+u0 init_dungeon( Dungeon * dungeon, Player * player )
 {
 	for( i32 i = 0; i < NUM_OF_POSSIBLE_ROOMS; i++ )
 		dungeon->rooms[i] = NULL;
+	dungeon->player = player;
+	start_animation( &dungeon->transition, false, 1000 / ROOM_TRANSITION_FRAMES );
 	return;
 }
 
+u0 update_dungeon( Dungeon * dungeon, App_info * app_info)
+{
+	update_room( &dungeon->transition, &dungeon->next_room_index, &dungeon->transition_dir, dungeon->rooms[dungeon->current_room_index] );
+}
 
 i32 get_neighbour_count( Dungeon * dungeon, i32 index )
 {
@@ -65,6 +70,7 @@ u0 setup_dungeon( Dungeon * dungeon )
 
 	i32 index = rand_in_range( 0, NUM_OF_POSSIBLE_ROOMS - 1 );
 	dungeon->start_room = index;
+	dungeon->current_room_index = index;
 	visit_cell( dungeon, index );
 	generate_dungeon_layout( dungeon );
 	return;
@@ -138,7 +144,7 @@ u0 generate_dungeon_layout( Dungeon * dungeon )
 	for( i32 i = 0; i < NUM_OF_POSSIBLE_ROOMS; i++ )
 	{
 		if( 0 < dungeon->layout[i] )
-			dungeon->rooms[i] = generate_room( dungeon->layout, i, DUNGEON_WIDTH, DUNGEON_HEIGHT );
+			dungeon->rooms[i] = generate_room( dungeon->player, dungeon->layout, i, DUNGEON_WIDTH, DUNGEON_HEIGHT );
 	}
 	dungeon->current_room = dungeon->rooms[dungeon->start_room];
 	return;
@@ -146,6 +152,8 @@ u0 generate_dungeon_layout( Dungeon * dungeon )
 
 u0 render_dungeon( Dungeon * dungeon, Textures * textures, SDL_Renderer * renderer )
 {
-	render_room( dungeon->current_room, textures, renderer );
+	render_room( dungeon->rooms[dungeon->current_room_index], textures, renderer );
+	if( dungeon->transition.animating )
+		render_room( dungeon->rooms[dungeon->next_room_index], textures, renderer );
 	return;
 }

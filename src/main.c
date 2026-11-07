@@ -4,6 +4,7 @@
 u0 tick( State * state )
 {
 	events( state );
+	update( state );
 	render( state );
 	return;
 }

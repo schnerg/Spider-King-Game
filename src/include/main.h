@@ -9,6 +9,7 @@
 #include "init.h"
 #include "events.h"
 #include "render.h"
+#include "update.h"
 #include "cleanup.h"
 
 #endif

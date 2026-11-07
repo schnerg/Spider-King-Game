@@ -11,8 +11,9 @@ typedef struct
 	SDL_FRect pos;
 	bool open;
 	struct Room * room;
+	i32 room_index;
 }Doorway;
 
-Doorway * init_doorway( i32 x, i32 y );
+Doorway * init_doorway( i32 index, i32 x, i32 y );
 
 #endif

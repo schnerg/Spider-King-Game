@@ -11,9 +11,12 @@ u0 free_room( Room * room )
 }
 
 
-Room * generate_room( i8 * layout, i32 index, i32 dungeon_width, i32 dungeon_height )
+Room * generate_room( Player * player, i8 * layout, i32 index, i32 dungeon_width, i32 dungeon_height )
 {
 	Room * room = calloc( 1, sizeof( Room ) );
+	room->player = player;
+	room->x_offset = 0;
+	room->y_offset = 0;
 	i32 num_of_possible_rooms = dungeon_width * dungeon_height;
 	// check if needs doorway	
 	for( i32 i = 0; i < 4; i++ )
@@ -21,21 +24,19 @@ Room * generate_room( i8 * layout, i32 index, i32 dungeon_width, i32 dungeon_hei
 	
 	// check left
 	if( index > 1 && layout[index - 1] != 0 )
-		room->doors[DOOR_LEFT] = init_doorway( 0, ( ROOM_HEIGHT / 2 ) * CELL_SIZE );
+		room->doors[DOOR_LEFT] = init_doorway( index - 1, 0, ( ROOM_HEIGHT / 2 ) * CELL_SIZE );
 
 	// check right 
 	if( index < num_of_possible_rooms  && layout[index + 1] != 0 )
-		room->doors[DOOR_RIGHT] = init_doorway( ( ROOM_WIDTH - 1 ) * CELL_SIZE , ( ROOM_HEIGHT / 2 ) * CELL_SIZE );
-
-
+		room->doors[DOOR_RIGHT] = init_doorway( index + 1,  ( ROOM_WIDTH - 1 ) * CELL_SIZE , ( ROOM_HEIGHT / 2 ) * CELL_SIZE );
 
 	// check down 
 	if( index < num_of_possible_rooms - dungeon_width && layout[index + dungeon_width] != 0 )
-		room->doors[DOOR_DOWN] = init_doorway( ( ROOM_WIDTH / 2 ) * CELL_SIZE,  ( ROOM_HEIGHT - 1 ) * CELL_SIZE );
+		room->doors[DOOR_DOWN] = init_doorway( index + dungeon_width, ( ROOM_WIDTH / 2 ) * CELL_SIZE,  ( ROOM_HEIGHT - 1 ) * CELL_SIZE );
 
 	// check up
 	if( index > dungeon_width && layout[index - dungeon_width] != 0 )
-		room->doors[DOOR_UP] = init_doorway( ( ROOM_WIDTH / 2 ) * CELL_SIZE, 0 );
+		room->doors[DOOR_UP] = init_doorway( index - dungeon_width, ( ROOM_WIDTH / 2 ) * CELL_SIZE, 0 );
 
 
 
@@ -83,7 +84,7 @@ u0 render_room( Room * room, Textures * textures, SDL_Renderer * renderer )
 		{
 			id = room->tiles[y * ROOM_WIDTH + x].id;
 			set_src_rect( &textures->src, id );
-			init_rect( &dest, x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE );
+			init_rect( &dest,( x * CELL_SIZE )+ room->x_offset,( y * CELL_SIZE) + room->y_offset, CELL_SIZE, CELL_SIZE );
 			if( EMPTY_TILE == id )
 				SDL_RenderFillRect( renderer, &dest );
 			else
@@ -95,15 +96,16 @@ u0 render_room( Room * room, Textures * textures, SDL_Renderer * renderer )
 	{
 		if( NULL != room->doors[i] )
 		{
+			init_rect( &dest, room->doors[i]->pos.x + room->x_offset, room->doors[i]->pos.y + room->y_offset, CELL_SIZE, CELL_SIZE );
 			if( room->doors[i]->open )
 			{
 				set_src_rect( &textures->src, DOORWAY_OPEN );
-				SDL_RenderTexture( renderer, textures->sprites, &textures->src, &room->doors[i]->pos );
+				SDL_RenderTexture( renderer, textures->sprites, &textures->src, &dest );
 			}
 			else if( !room->doors[i]->open )
 			{
 				set_src_rect( &textures->src, DOORWAY_CLOSED );
-				SDL_RenderTexture( renderer, textures->sprites, &textures->src, &room->doors[i]->pos );
+				SDL_RenderTexture( renderer, textures->sprites, &textures->src, &dest );
 			}
 		}
 	}
@@ -111,7 +113,31 @@ u0 render_room( Room * room, Textures * textures, SDL_Renderer * renderer )
 }
 
 
-u0 update_room()
+u0 update_room( Animation * animation, i32 * next_room, i32 * dir, Room * room )
 {
+	if( !animation->animating )
+	{
+		for( i32 i = 0; i < 4; i++ )
+		{
+			if( NULL != room->doors[i] )
+				if( is_touching( &room->player->pos, &room->doors[i]->pos ) )
+				{
+					start_animation( animation, true, 1000 / ROOM_TRANSITION_FRAMES );
+					*next_room = room->doors[i]->room_index;
+					*dir = i;
+
+					if( i == DOOR_UP )
+						init_rect( &room->player->pos, room->player->pos.x, ( ( ROOM_HEIGHT * CELL_SIZE ) - CELL_SIZE) - CELL_SIZE, CELL_SIZE, CELL_SIZE );
+					if( i == DOOR_DOWN )
+						init_rect( &room->player->pos, room->player->pos.x, CELL_SIZE + 1, CELL_SIZE, CELL_SIZE );
+					if( i == DOOR_LEFT )
+						init_rect( &room->player->pos,( ( ROOM_WIDTH * CELL_SIZE) - CELL_SIZE )- CELL_SIZE, room->player->pos.y, CELL_SIZE, CELL_SIZE );
+					if( i == DOOR_RIGHT )
+						init_rect( &room->player->pos, CELL_SIZE + 1, room->player->pos.y, CELL_SIZE, CELL_SIZE );
+						
+					break;
+				}
+		}
+	}
 	return;
 }

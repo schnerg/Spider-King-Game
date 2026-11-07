@@ -2,11 +2,14 @@
 #define ROOM_H
 
 #include "sys/global.h"
+#include "animations.h"
 #include "tools.h"
 #include "app_info.h"
 #include "player.h"
 #include "tile.h"
 #include "doorway.h"
+#include "collision.h"
+
 
 #define ROOM_WIDTH SCREEN_WIDTH / CELL_SIZE 
 
@@ -15,16 +18,16 @@
 extern enum
 {
 	DOOR_UP = 0,
+	DOOR_DOWN,
 	DOOR_LEFT,
-	DOOR_RIGHT,
-	DOOR_DOWN
+	DOOR_RIGHT
 }DOORWAY_DIR;
 
 
 typedef struct
 {
 	//i32 neighbour_count;
-	//i32 map_width, map_height;
+	f64 x_offset, y_offset;
 	Doorway * doors[4];
 	Player * player;
 	Tile tiles[ROOM_WIDTH * ROOM_HEIGHT];
@@ -33,7 +36,11 @@ typedef struct
 
 u0 render_room( Room * room, Textures * textures, SDL_Renderer * renderer );
 u0 free_room( Room * room );
-Room * generate_room( i8 * layout, i32 index, i32 dungeon_width, i32 dungeon_height );
+//Room * generate_room( i8 * layout, i32 index, i32 dungeon_width, i32 dungeon_height );
+Room * generate_room( Player * player, i8 * layout, i32 index, i32 dungeon_width, i32 dungeon_height );
+//u0 update_room( bool * transitioning, i32 * next_room, Room * room );
+//u0 update_room( bool * transitioning, i32 * next_room, i32 * dir, Room * room );
+u0 update_room( Animation * animation, i32 * next_room, i32 * dir, Room * room );
 //u0 generate_room( i8 * layout, Room * rooms, Room * room, i32 index, i32 dungeon_width, i32 dungeon_height );
 
 #endif
