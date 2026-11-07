@@ -31,13 +31,15 @@ typedef struct
 	Doorway * doors[4];
 	Player * player;
 	Tile tiles[ROOM_WIDTH * ROOM_HEIGHT];
+	App_info * app_info;
 }Room;
 
 
 u0 render_room( Room * room, Textures * textures, SDL_Renderer * renderer );
 u0 free_room( Room * room );
 //Room * generate_room( i8 * layout, i32 index, i32 dungeon_width, i32 dungeon_height );
-Room * generate_room( Player * player, i8 * layout, i32 index, i32 dungeon_width, i32 dungeon_height );
+//Room * generate_room( Player * player, i8 * layout, i32 index, i32 dungeon_width, i32 dungeon_height );
+Room * generate_room( Player * player, i8 * layout, i32 index, i32 dungeon_width, i32 dungeon_height, App_info * app_info );
 //u0 update_room( bool * transitioning, i32 * next_room, Room * room );
 //u0 update_room( bool * transitioning, i32 * next_room, i32 * dir, Room * room );
 u0 update_room( Animation * animation, i32 * next_room, i32 * dir, Room * room );

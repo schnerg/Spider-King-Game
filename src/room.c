@@ -11,10 +11,11 @@ u0 free_room( Room * room )
 }
 
 
-Room * generate_room( Player * player, i8 * layout, i32 index, i32 dungeon_width, i32 dungeon_height )
+Room * generate_room( Player * player, i8 * layout, i32 index, i32 dungeon_width, i32 dungeon_height , App_info * app_info)
 {
 	Room * room = calloc( 1, sizeof( Room ) );
 	room->player = player;
+	room->app_info = app_info;
 	room->x_offset = 0;
 	room->y_offset = 0;
 	i32 num_of_possible_rooms = dungeon_width * dungeon_height;
@@ -66,7 +67,7 @@ Room * generate_room( Player * player, i8 * layout, i32 index, i32 dungeon_width
 			else if( ROOM_HEIGHT - 1  == y )//bottom wall
 				init_tile( &room->tiles[ y * ROOM_WIDTH + x], BRICK_WALL );
 			else // random floor tiles
-				init_tile( &room->tiles[ y * ROOM_WIDTH + x], rand_in_range( STONE_FLOOR_F0, STONE_FLOOR_F1 ) );
+				init_tile( &room->tiles[ y * ROOM_WIDTH + x], rand_in_range( STONE_FLOOR_F0, STONE_FLOOR_F3 ) );
 		}
 	}
 	return room;
@@ -112,32 +113,64 @@ u0 render_room( Room * room, Textures * textures, SDL_Renderer * renderer )
 	return;
 }
 
+f64 diff( f64 i0, f64 i1 )
+{
+	return i0 - i1;
+}
+
+
+u0 room_collision( Room * room )
+{
+	SDL_FRect dest;
+	for( i32 y = 0; y < ROOM_HEIGHT; y++  )
+	{
+		for( i32 x = 0; x < ROOM_WIDTH; x++ )
+		{
+			//init_rect( &dest, , , CELL_SIZE, CELL_SIZE );
+			init_rect( &dest, x * CELL_SIZE , y * CELL_SIZE, CELL_SIZE, CELL_SIZE );	
+
+			if( x == 0 && is_touching( &room->player->pos, &dest ) )
+				room->player->pos.x -= diff( room->player->pos.x, dest.x + dest.h + 1);
+			
+			if( y == 0 && is_touching( &room->player->pos, &dest ) )
+				room->player->pos.y -= diff( room->player->pos.y, dest.y + dest.h + 1 );
+		
+			if( x == ROOM_WIDTH - 1 && is_touching( &room->player->pos, &dest ) )
+				room->player->pos.x -= diff( room->player->pos.x, dest.x - dest.w );
+		
+			if( y == ROOM_HEIGHT - 1 && is_touching( &room->player->pos, &dest ) )
+				room->player->pos.y -= diff( room->player->pos.y, dest.y - dest.h  );
+		}
+	}
+	return ;
+}
+
 
 u0 update_room( Animation * animation, i32 * next_room, i32 * dir, Room * room )
 {
-	if( !animation->animating )
+	
+	for( i32 i = 0; i < 4; i++ )
 	{
-		for( i32 i = 0; i < 4; i++ )
-		{
-			if( NULL != room->doors[i] )
-				if( is_touching( &room->player->pos, &room->doors[i]->pos ) )
-				{
-					start_animation( animation, true, 1000 / ROOM_TRANSITION_FRAMES );
-					*next_room = room->doors[i]->room_index;
-					*dir = i;
+		if( NULL != room->doors[i] )
+			if( is_touching( &room->player->pos, &room->doors[i]->pos ) )
+			{
+				start_animation( animation, true, 1000 / ROOM_TRANSITION_FRAMES );
+				*next_room = room->doors[i]->room_index;
+				*dir = i;
 
-					if( i == DOOR_UP )
-						init_rect( &room->player->pos, room->player->pos.x, ( ( ROOM_HEIGHT * CELL_SIZE ) - CELL_SIZE) - CELL_SIZE, CELL_SIZE, CELL_SIZE );
-					if( i == DOOR_DOWN )
-						init_rect( &room->player->pos, room->player->pos.x, CELL_SIZE + 1, CELL_SIZE, CELL_SIZE );
-					if( i == DOOR_LEFT )
-						init_rect( &room->player->pos,( ( ROOM_WIDTH * CELL_SIZE) - CELL_SIZE )- CELL_SIZE, room->player->pos.y, CELL_SIZE, CELL_SIZE );
-					if( i == DOOR_RIGHT )
-						init_rect( &room->player->pos, CELL_SIZE + 1, room->player->pos.y, CELL_SIZE, CELL_SIZE );
-						
-					break;
-				}
-		}
+				if( i == DOOR_UP )
+					init_rect( &room->player->pos, room->player->pos.x, ( ( ( ROOM_HEIGHT * CELL_SIZE ) - CELL_SIZE ) - CELL_SIZE) -10, CELL_SIZE, CELL_SIZE );
+				if( i == DOOR_DOWN )
+					init_rect( &room->player->pos, room->player->pos.x, CELL_SIZE + 1, CELL_SIZE, CELL_SIZE );
+				if( i == DOOR_LEFT )
+					init_rect( &room->player->pos,(( ( ROOM_WIDTH * CELL_SIZE) - CELL_SIZE )- CELL_SIZE) -10, room->player->pos.y, CELL_SIZE, CELL_SIZE );
+				if( i == DOOR_RIGHT )
+					init_rect( &room->player->pos, CELL_SIZE + 1, room->player->pos.y, CELL_SIZE, CELL_SIZE );
+					
+				break;
+			}
 	}
+	room_collision( room );
+	update_player( room->player, room->app_info );
 	return;
 }

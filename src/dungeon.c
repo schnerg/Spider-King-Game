@@ -2,18 +2,56 @@
 
 u0 generate_dungeon_layout( Dungeon * dungeon );
 
-u0 init_dungeon( Dungeon * dungeon, Player * player )
+u0 init_dungeon( Dungeon * dungeon, Player * player, App_info * app_info )
 {
 	for( i32 i = 0; i < NUM_OF_POSSIBLE_ROOMS; i++ )
 		dungeon->rooms[i] = NULL;
 	dungeon->player = player;
+	dungeon->app_info = app_info;
 	start_animation( &dungeon->transition, false, 1000 / ROOM_TRANSITION_FRAMES );
 	return;
 }
 
-u0 update_dungeon( Dungeon * dungeon, App_info * app_info)
+u0 update_dungeon( Dungeon * dungeon )
 {
-	update_room( &dungeon->transition, &dungeon->next_room_index, &dungeon->transition_dir, dungeon->rooms[dungeon->current_room_index] );
+	if( dungeon->transition.animating )
+	{	
+		f64 offset = ( dungeon->transition_dir < 2 )? ( ( ROOM_HEIGHT * CELL_SIZE ) - CELL_SIZE ) / ROOM_TRANSITION_FRAMES  : ( ( ROOM_WIDTH * CELL_SIZE ) - CELL_SIZE ) / ROOM_TRANSITION_FRAMES ;
+		offset = ( dungeon->transition_dir % 2 == 0 )? offset: -offset;
+		
+		i32 init_offset = ( dungeon->transition_dir < 2 )? ( ROOM_HEIGHT 	* CELL_SIZE ) - CELL_SIZE: ( ROOM_WIDTH * CELL_SIZE ) - CELL_SIZE; 
+		init_offset = ( dungeon->transition_dir % 2 == 0 )? -init_offset : init_offset;
+
+		if( dungeon->transition.frame_count == 0 )
+		{
+			if( dungeon->transition_dir < 2 )
+				dungeon->rooms[dungeon->next_room_index]->y_offset = init_offset;
+			else
+				dungeon->rooms[dungeon->next_room_index]->x_offset = init_offset ;
+		}
+		if( update_animation( &dungeon->transition, dungeon->app_info->delta_time ) ) 
+		{	
+			if( 2 > dungeon->transition_dir )
+			{
+				dungeon->rooms[dungeon->current_room_index]->y_offset += offset;
+				dungeon->rooms[dungeon->next_room_index]->y_offset += offset;	
+			}	
+			else
+			{
+				dungeon->rooms[dungeon->current_room_index]->x_offset += offset;
+				dungeon->rooms[dungeon->next_room_index]->x_offset += offset;	
+			}
+			if( dungeon->transition.frame_count > ROOM_TRANSITION_FRAMES )
+			{
+				dungeon->rooms[dungeon->next_room_index]->x_offset = 0;
+				dungeon->rooms[dungeon->next_room_index]->y_offset = 0;
+				dungeon->current_room_index = dungeon->next_room_index;
+				end_animation( &dungeon->transition );
+			}
+		}
+	}
+	else 
+		update_room( &dungeon->transition, &dungeon->next_room_index, &dungeon->transition_dir, dungeon->rooms[dungeon->current_room_index] );
 }
 
 i32 get_neighbour_count( Dungeon * dungeon, i32 index )
@@ -144,7 +182,7 @@ u0 generate_dungeon_layout( Dungeon * dungeon )
 	for( i32 i = 0; i < NUM_OF_POSSIBLE_ROOMS; i++ )
 	{
 		if( 0 < dungeon->layout[i] )
-			dungeon->rooms[i] = generate_room( dungeon->player, dungeon->layout, i, DUNGEON_WIDTH, DUNGEON_HEIGHT );
+			dungeon->rooms[i] = generate_room( dungeon->player, dungeon->layout, i, DUNGEON_WIDTH, DUNGEON_HEIGHT, dungeon->app_info );
 	}
 	dungeon->current_room = dungeon->rooms[dungeon->start_room];
 	return;

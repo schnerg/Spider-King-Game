@@ -25,9 +25,14 @@ typedef struct
 	List queue;
 	List end_rooms;
 	//List spawned_rooms;
+
 	// other stuff	
 	Animation transition;
+
+	//
 	
+	App_info * app_info;
+	// 
 	Room * rooms[NUM_OF_POSSIBLE_ROOMS];
 	i8 layout[NUM_OF_POSSIBLE_ROOMS];
 	i32 start_room;
@@ -40,8 +45,8 @@ typedef struct
 
 u0 render_dungeon( Dungeon * dungeon, Textures * textures, SDL_Renderer * renderer );
 //u0 init_dungeon( Dungeon * dungeon );
-u0 update_dungeon( Dungeon * dungeon,  App_info * app_info );
-u0 init_dungeon( Dungeon * dungeon, Player * player );
+u0 update_dungeon( Dungeon * dungeon );
+u0 init_dungeon( Dungeon * dungeon, Player * player, App_info * app_info );
 u0 setup_dungeon( Dungeon * dungeon );
 
 #endif

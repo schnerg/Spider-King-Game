@@ -13,7 +13,7 @@ u0 init( State * state )
 
 	SDL_SetRenderLogicalPresentation( state->renderer, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX );
 
-	init_dungeon( &state->dungeon, &state->player);
+	init_dungeon( &state->dungeon, &state->player, &state->app_info );
 	init_player( &state->player, SCREEN_WIDTH / 2 - 25, SCREEN_HEIGHT / 2 - 25, 32, 32 );
  	setup_dungeon( &state->dungeon );
  	init_textures( &state->textures, state->renderer );
