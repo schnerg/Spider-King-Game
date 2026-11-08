@@ -35,6 +35,7 @@ typedef struct
 	SDL_FRect src;
 	SDL_Texture * sheet;
 	SDL_Texture * sprites;
+	SDL_Texture * light_glow;
 }Textures;
 
 u0 set_src_rect( SDL_FRect * src, i32 index );

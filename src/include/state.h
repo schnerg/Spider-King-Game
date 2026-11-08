@@ -3,6 +3,7 @@
 
 #include <SDL3/SDL.h>
 #include "sys/global.h"
+#include "lighting.h"
 #include "app_info.h"
 #include "player.h"
 #include "dungeon.h"
@@ -13,6 +14,7 @@ typedef struct
 {
 	App_info app_info;
 	Dungeon dungeon;
+	LightMap lightmap;
 	SDL_Window * window;
 	SDL_Renderer * renderer;
 	Player player;
