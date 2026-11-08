@@ -12,7 +12,7 @@ u0 render( State * state )
 	if( !state->dungeon.transition.animating )
 		render_player( &state->player, &state->textures, state->renderer  );
 	
-	render_lighting( &state->lightmap, state->renderer );
+	render_light_map( &state->lightmap, state->renderer );
 
 	SDL_RenderPresent( state->renderer );
 	return;

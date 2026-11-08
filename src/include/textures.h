@@ -41,5 +41,6 @@ typedef struct
 u0 set_src_rect( SDL_FRect * src, i32 index );
 
 u0 init_textures( Textures * textures, SDL_Renderer * renderer );
+SDL_Texture * load_texture(  const char * file_name, SDL_Renderer * renderer );
 
 #endif

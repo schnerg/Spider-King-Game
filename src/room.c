@@ -20,7 +20,7 @@ Room * generate_room( Player * player, i8 * layout, i32 index, i32 dungeon_width
 	room->x_offset = 0;
 	room->y_offset = 0;
 	i32 num_of_possible_rooms = dungeon_width * dungeon_height;
-	init_lightsource( &room->torch, ( ( ROOM_WIDTH * CELL_SIZE )  / 2), ( ( ROOM_HEIGHT * CELL_SIZE ) / 2), 1000 );
+	init_lightsource( &room->torch, ( ( ROOM_WIDTH * CELL_SIZE )  / 2), ( ( ROOM_HEIGHT * CELL_SIZE ) / 2), 400 );
 	// check if needs doorway	
 	for( i32 i = 0; i < 4; i++ )
 		room->doors[i] = NULL;
@@ -150,11 +150,9 @@ u0 room_collision( Room * room )
 
 u0 update_room( Animation * animation, i32 * next_room,  i32 * dir, Room * room, Textures * textures, LightMap * lightmap, SDL_Renderer * renderer )
 {
-	//update_light sources
-	SDL_SetTextureBlendMode( textures->light_glow, SDL_BLENDMODE_ADD );
-	SDL_FRect light_dest = { room->torch.x - room->torch.brightness / 2, room->torch.y - room->torch.brightness / 2, room->torch.brightness, room->torch.brightness };
-	SDL_RenderTexture( renderer, textures->light_glow, NULL, &light_dest );
-
+ 	render_light_rgb( lightmap, &room->torch, renderer, 255, 255,255 );
+	Lightsource player = { room->player->pos.x + room->player->pos.w , room->player->pos.y + room->player->pos.h,  100 };
+ 	render_light_rgb( lightmap, &player, renderer, 255, 255,255 );
 	for( i32 i = 0; i < 4; i++ )
 	{
 		if( NULL != room->doors[i] )

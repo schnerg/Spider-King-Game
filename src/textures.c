@@ -28,7 +28,6 @@ u0 init_textures( Textures * textures, SDL_Renderer * renderer )
 {
 	textures->sheet = load_texture( "src/include/assets/tiles/tilesheet.png", renderer );
 	textures->sprites = load_texture( "src/include/assets/sprits/spritesheet.png", renderer );
-	textures->light_glow = load_texture( "src/include/assets/light.png", renderer );
 	init_rect( &textures->src, 0, 0, 32, 32 );
 	return;
 }
