@@ -4,6 +4,7 @@
 #include <SDL3/SDL.h>
 #include "sys/global.h"
 #include "lighting.h"
+#include "particles.h"
 #include "app_info.h"
 #include "player.h"
 #include "dungeon.h"
@@ -19,6 +20,7 @@ typedef struct
 	SDL_Renderer * renderer;
 	Player player;
 	Textures textures;
+	Particles particles;
 }State;
 
 #endif

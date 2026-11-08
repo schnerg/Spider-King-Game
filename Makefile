@@ -1,7 +1,7 @@
 exec = test.out
 sources = $(wildcard src/*.c)
 objects = $(sources:.c=.o)
-flags = -g -lSDL3 -lSDL3_image -std=c23 -Wall -Wextra -Wvla -g3 -fno-omit-frame-pointer -fsanitize=address,undefined
+flags = -g -lm -lSDL3 -lSDL3_image -std=c23 -Wall -Wextra -Wvla -g3 -fno-omit-frame-pointer -fsanitize=address,undefined
 
 #CFLAGS_STRICT	= -Wstrict-aliasing=2 -Wall -Wextra -Werror -Wpedantic \
 				  -Wwrite-strings -Wconversion -Wmissing-declarations \

@@ -4,6 +4,8 @@
 #include "sys/global.h"
 
 // aspect ration 16:9
+#define FPS 60
+#define FRAME_LENGTH 1000 / FPS
 
 #define SCREEN_WIDTH 640
 #define SCREEN_HEIGHT 360
@@ -11,7 +13,7 @@
 
 typedef struct
 {	
-	i32 FPS;
+	i32 fps;
 	f64 delta_time;
 	bool running;
 }App_info;

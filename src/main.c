@@ -26,7 +26,7 @@ i32 main( u0 )
 		if( current_time > last_time + 1000 )
 		{
 			last_time = current_time;
-			state.app_info.FPS = fps_count;
+			state.app_info.fps = fps_count;
 			fps_count = 0;
 		}
 	}

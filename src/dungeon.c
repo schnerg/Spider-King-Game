@@ -12,7 +12,7 @@ u0 init_dungeon( Dungeon * dungeon, Player * player, App_info * app_info )
 	return;
 }
 
-u0 update_dungeon( Dungeon * dungeon, LightMap * lightmap, Textures * textures, SDL_Renderer * renderer )
+u0 update_dungeon( Dungeon * dungeon, LightMap * lightmap, SDL_Renderer * renderer )
 {
 	if( dungeon->transition.animating )
 	{	
@@ -51,7 +51,7 @@ u0 update_dungeon( Dungeon * dungeon, LightMap * lightmap, Textures * textures, 
 		}
 	}
 	else 
-		update_room( &dungeon->transition, &dungeon->next_room_index, &dungeon->transition_dir, dungeon->rooms[dungeon->current_room_index], textures, lightmap, renderer );
+		update_room( &dungeon->transition, &dungeon->next_room_index, &dungeon->transition_dir, dungeon->rooms[dungeon->current_room_index], lightmap, renderer );
 }
 
 i32 get_neighbour_count( Dungeon * dungeon, i32 index )

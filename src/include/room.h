@@ -47,7 +47,8 @@ Room * generate_room( Player * player, i8 * layout, i32 index, i32 dungeon_width
 //u0 update_room( bool * transitioning, i32 * next_room, i32 * dir, Room * room );
 //u0 update_room( Animation * animation, i32 * next_room, i32 * dir, Room * room );
 //u0 update_room( Animation * animation, i32 * next_room, LightMap * lightmap,  i32 * dir, Room * room );
-u0 update_room( Animation * animation, i32 * next_room, i32 * dir, Room * room, Textures * textures, LightMap * lightmap, SDL_Renderer * renderer );
+//u0 update_room( Animation * animation, i32 * next_room, i32 * dir, Room * room, Textures * textures, LightMap * lightmap, SDL_Renderer * renderer );
+u0 update_room( Animation * animation, i32 * next_room, i32 * dir, Room * room, LightMap * lightmap, SDL_Renderer * renderer );
 //u0 generate_room( i8 * layout, Room * rooms, Room * room, i32 index, i32 dungeon_width, i32 dungeon_height );
 
 #endif

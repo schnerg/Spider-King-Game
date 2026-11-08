@@ -18,6 +18,10 @@ u0 update( State * state )
 		}
 		printf( "\n" );
 	}
-	update_dungeon( &state->dungeon, &state->lightmap, &state->textures, state->renderer );
+	update_dungeon( &state->dungeon, &state->lightmap, state->renderer );
+	
+	for( i32 i = 0; i < PARTICLE_LIMIT; i++ )
+		if( state->particles.particles[i].on )
+			update_particle_ex( &state->particles.particles[i], state->app_info.delta_time, &state->lightmap, state->renderer );
 	return;
 }

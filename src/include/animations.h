@@ -1,7 +1,7 @@
 #ifndef ANIMATIONS_H
 #define ANIMATIONS_H
 
-#define ROOM_TRANSITION_FRAMES 59
+#define ROOM_TRANSITION_FRAMES 60
 
 #include "sys/global.h"
 
