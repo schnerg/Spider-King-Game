@@ -7,6 +7,9 @@
 #include "app_info.h"
 #include "textures.h"
 
+
+
+
 typedef struct
 {
 	SDL_Texture * lightmap;

@@ -1,5 +1,22 @@
 #include "include/init.h"
 
+u0 print_SDL3_library_info()
+{
+	const i32 compiled = SDL_VERSION;
+	const i32 linked = SDL_GetVersion();
+	SDL_Log( " compiled agianst sdl version %i.%i.%i ...\n", SDL_VERSIONNUM_MAJOR(compiled), SDL_VERSIONNUM_MINOR(compiled), SDL_VERSIONNUM_MICRO(compiled) );
+	SDL_Log( " linking against version %i.%i.%i ...\n", SDL_VERSIONNUM_MAJOR(linked), SDL_VERSIONNUM_MINOR(linked), SDL_VERSIONNUM_MICRO(linked) );
+	return;
+}
+
+u0 print_SDL3_render_info( SDL_Window * window )
+{
+	SDL_Log("availble renderer drivers:");
+	for( i32 i = 0; i< SDL_GetNumRenderDrivers(); i++ )
+		SDL_Log( "%i %s", i + 1, SDL_GetRenderDriver(i) );
+	return;
+}
+
 
 u0 init( State * state )
 {
@@ -8,8 +25,15 @@ u0 init( State * state )
 	SDL_Init( SDL_INIT_VIDEO );
 
 	SDL_SetHint(SDL_HINT_SHUTDOWN_DBUS_ON_QUIT, "1");
-	state->window = SDL_CreateWindow( "isaac_c", SCREEN_WIDTH, SCREEN_HEIGHT, SDL_WINDOW_RESIZABLE );
-	state->renderer = SDL_CreateRenderer( state->window, NULL );
+
+	state->window = SDL_CreateWindow( "spiderking", SCREEN_WIDTH, SCREEN_HEIGHT, SDL_WINDOW_RESIZABLE );
+ 	
+	print_SDL3_library_info();
+	print_SDL3_render_info( state->window );
+	//state->renderer = SDL_CreateRenderer( state->window, NULL );
+	
+	state->renderer = SDL_CreateGPURenderer( NULL, state->window );
+	
 	SDL_SetRenderLogicalPresentation( state->renderer, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX );
 	init_lighting( &state->lightmap, state->renderer );
 	init_dungeon( &state->dungeon, &state->player, &state->app_info );

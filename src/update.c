@@ -4,6 +4,7 @@
 u0 update( State * state )
 {
 	update_lighting( &state->lightmap, state->renderer );
+	/*
 	for( i32 y = 0; y < DUNGEON_HEIGHT; y++ )
 	{
 		for( i32 x = 0; x < DUNGEON_WIDTH; x++ )
@@ -18,6 +19,7 @@ u0 update( State * state )
 		}
 		printf( "\n" );
 	}
+*/
 	update_dungeon( &state->dungeon, &state->lightmap, state->renderer );
 	
 	for( i32 i = 0; i < PARTICLE_LIMIT; i++ )
