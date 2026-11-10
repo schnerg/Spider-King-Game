@@ -136,7 +136,7 @@ u0 div_by( SDL_FPoint * v0, f32 value )
 
 //Particles
 //u0 create_particle_ex( Particle * p, f32 x, f32 y, f32 speed, f32 dir, f32 gravity, i32 life_time, bool on )
-u0 create_particle_ex(Particle * p, f32 x, f32 y, f32 speed, f32 dir, f32 gravity, i32 life_time, bool on, bool tangible,  f32 brightness )
+u0 create_particle_ex(Particle * p, f32 x, f32 y, f32 speed, f32 dir, f32 gravity, i32 life_time, bool on, bool tangible,  f32 brightness, u32 color )
 {
 	create_vector( &p->position, x, y );	
 	create_vector( &p->velocity, 0, 0 );
@@ -148,7 +148,7 @@ u0 create_particle_ex(Particle * p, f32 x, f32 y, f32 speed, f32 dir, f32 gravit
 	p->angle = dir;
 	p->life_time = life_time;
 	p->accumulator = 0;
-	init_lightsource( &p->lightsource, x, y, brightness );
+	init_lightsource( &p->lightsource, x, y, brightness, color );
 	return;
 }
 	
@@ -174,7 +174,7 @@ u0 update_particle_ex( Particle * p, f32 delta_time, LightMap * lightmap, SDL_Re
 {
 	if( p->on )
 	{	
-		render_light_rgb( lightmap, &p->lightsource, renderer, 255, 100, 100 );
+		render_light( lightmap, &p->lightsource, renderer );
 		p->accumulator += delta_time;
 		if( p->accumulator > FRAME_LENGTH )
 		{
@@ -184,7 +184,7 @@ u0 update_particle_ex( Particle * p, f32 delta_time, LightMap * lightmap, SDL_Re
 			p->life_time--;
 			p->lightsource.x = p->position.x;
 			p->lightsource.y = p->position.y;
-			render_light_rgb( lightmap, &p->lightsource, renderer, 255, 100, 100 );
+			render_light( lightmap, &p->lightsource, renderer );
 			if( p->life_time < 0 )
 				p->on = false;
 		}

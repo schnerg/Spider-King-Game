@@ -42,7 +42,7 @@ u0 set_lenth( SDL_FPoint * v, f32 lenth );
 
 //partivels
 u0 create_particle( Particle * p, f32 x, f32 y, f32 speed, f32 dir, f32 gravity );
-u0 create_particle_ex(Particle * p, f32 x, f32 y, f32 speed, f32 dir, f32 gravity, i32 life_time, bool on, bool tangible, f32 brightness );
+u0 create_particle_ex(Particle * p, f32 x, f32 y, f32 speed, f32 dir, f32 gravity, i32 life_time, bool on, bool tangible, f32 brightness, u32 color );
 u0 update_particle( Particle * p );
 //u0 update_particle_ex( Particle * p, f32 delta_time );
 u0 update_particle_ex( Particle * p, f32 delta_time, LightMap * lightmap, SDL_Renderer * renderer );

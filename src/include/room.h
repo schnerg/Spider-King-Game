@@ -4,6 +4,7 @@
 #include "sys/global.h"
 #include "animations.h"
 #include "particles.h"
+#include "colors.h"
 #include "lighting.h"
 #include "tools.h"
 #include "app_info.h"

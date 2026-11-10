@@ -22,7 +22,7 @@ Room * generate_room( Player * player, i8 * layout, i32 index, i32 dungeon_width
 	room->y_offset = 0;
 	i32 num_of_possible_rooms = dungeon_width * dungeon_height;
 	
-	init_lightsource( &room->room_light, ( ( ROOM_WIDTH * CELL_SIZE )  / 2), ( ( ROOM_HEIGHT * CELL_SIZE ) / 2), 400 );
+	init_lightsource( &room->room_light, ( ( ROOM_WIDTH * CELL_SIZE )  / 2), ( ( ROOM_HEIGHT * CELL_SIZE ) / 2), 400, FIRE_YELLOW_ORANGE );
 
 	//init_lightsource( &room->torchs[0], , ( ( ROOM_HEIGHT * CELL_SIZE ) / 2), 400 );
 	//init_lightsource( &room->torchs[1], ( ( ROOM_WIDTH * CELL_SIZE )  / 2), ( ( ROOM_HEIGHT * CELL_SIZE ) / 2), 400 );
@@ -53,13 +53,13 @@ Room * generate_room( Player * player, i8 * layout, i32 index, i32 dungeon_width
 		for( i32 x = 0; x < ROOM_WIDTH; x++ )
 		{
 			if( x == (ROOM_WIDTH / 4 ) && y == 0 )
-				init_lightsource( &room->torchs[0], ( x * CELL_SIZE ) + (CELL_SIZE / 2),( y * CELL_SIZE) + (CELL_SIZE / 2), TORCH_BRIGHTNESS );
+				init_lightsource( &room->torchs[0], ( x * CELL_SIZE ) + (CELL_SIZE / 2),( y * CELL_SIZE) + (CELL_SIZE / 2), TORCH_BRIGHTNESS, FIRE_YELLOW_ORANGE );
 			if( x == (ROOM_WIDTH / 4 ) && y == ROOM_HEIGHT - 1  )
-				init_lightsource( &room->torchs[2], ( x * CELL_SIZE ) + (CELL_SIZE / 2),( y * CELL_SIZE) + (CELL_SIZE / 2), TORCH_BRIGHTNESS );
+				init_lightsource( &room->torchs[2], ( x * CELL_SIZE ) + (CELL_SIZE / 2),( y * CELL_SIZE) + (CELL_SIZE / 2), TORCH_BRIGHTNESS, FIRE_YELLOW_ORANGE);
 			if( x == (ROOM_WIDTH / 4 ) * 3 - 1 && y == 0 )
-				init_lightsource( &room->torchs[1], ( x * CELL_SIZE ) + (CELL_SIZE / 2 ),( y * CELL_SIZE) + (CELL_SIZE / 2) , TORCH_BRIGHTNESS );
+				init_lightsource( &room->torchs[1], ( x * CELL_SIZE ) + (CELL_SIZE / 2 ),( y * CELL_SIZE) + (CELL_SIZE / 2) , TORCH_BRIGHTNESS, FIRE_YELLOW_ORANGE);
 			if( x == (ROOM_WIDTH / 4 ) * 3 - 1 && y == ROOM_HEIGHT - 1  )
-				init_lightsource( &room->torchs[3], ( x * CELL_SIZE ) + (CELL_SIZE / 2 ),( y * CELL_SIZE) + (CELL_SIZE / 2) , TORCH_BRIGHTNESS );
+				init_lightsource( &room->torchs[3], ( x * CELL_SIZE ) + (CELL_SIZE / 2 ),( y * CELL_SIZE) + (CELL_SIZE / 2) , TORCH_BRIGHTNESS, FIRE_YELLOW_ORANGE);
 		}
 	}
 
@@ -191,7 +191,7 @@ u0 room_collision( Room * room )
 						{
 							if( room->particles->index >= PARTICLE_LIMIT )
 								room->particles->index = 0;
-							create_particle_ex( &room->particles->particles[room->particles->index++], room->particles->particles[i].position.x , room->particles->particles[i].position.y, rand_in_range(3, 10), random_float( angle -1.5f, angle + 1.5f ), 0, rand_in_range( 1, 10 ), true, false, rand_in_range( 1, 15)  );
+							create_particle_ex( &room->particles->particles[room->particles->index++], room->particles->particles[i].position.x , room->particles->particles[i].position.y, rand_in_range(3, 10), random_float( angle -1.5f, angle + 1.5f ), 0, rand_in_range( 3, 10 ), true, false, rand_in_range( 1, 15), rgba_to_hex( rand_in_range( 0, 255 ), rand_in_range(0,255), rand_in_range(0, 255), 255)  );
 						}	
 					}
 				}
@@ -215,19 +215,62 @@ u0 room_collision( Room * room )
 }
 
 
+
+void crossfade_step( u8 *r, u8 *g, u8 *b, i32 speed )
+{
+	i32 temp_r = *r;
+	i32 temp_g = *g;
+	i32 temp_b = *b;
+
+	if ( temp_r > 0 && temp_b == 0 ) 
+	{
+			temp_r -= speed;
+			temp_g += speed;
+	} 
+	else if ( temp_g > 0 && temp_r == 0 )
+	{
+			temp_g -= speed;
+			temp_b += speed;
+	} 
+	else
+	{
+			temp_b -= speed;
+			temp_r += speed;
+	}
+
+	*r = (temp_r < 0) ? 0 : ((temp_r > 255) ? 255 : temp_r);
+	*g = (temp_g < 0) ? 0 : ((temp_g > 255) ? 255 : temp_g);
+	*b = (temp_b < 0) ? 0 : ((temp_b > 255) ? 255 : temp_b);
+	return;
+}
+
+
+
 u0 update_room( Animation * animation, i32 * next_room,  i32 * dir, Room * room, LightMap * lightmap, SDL_Renderer * renderer )
 {
 	
 	//render_light_rgb( lightmap, &room->room_light, renderer, 255, 255, 255 );
-	for( i32 i = 0; i < 4; i++ )
-		render_light_rgb( lightmap, &room->torchs[i], renderer, 249, 217, 123 );
-		//render_light_rgb( lightmap, &room->torchs[i], renderer,247, 152,84 );
+	static u8 r = 255, g = 0, b = 0;
+	static i32 speed = 60;
 
-	//render_light_rgb( lightmap, &room->torchs[i], renderer, 249, 217, 123 );
-		Lightsource player = { room->player->pos.x + (room->player->pos.w /2) , room->player->pos.y + (room->player->pos.h) - room->player->pos.h/3,   50 };
- 	//render_light_rgb( lightmap, &player, renderer, 255, 255,255 );
-		//render_light_rgb( lightmap, &player, renderer,247, 152,84 );
-		render_light_rgb( lightmap, &player, renderer, 249, 217, 123 );
+	static i32 timer = 0;	
+	timer -= room->app_info->delta_time;
+	if( timer < 0)
+	{
+		timer = 1000 / speed;
+		crossfade_step( &r, &g, &b, 2);
+		//printf( "r:%u b:%u g:%u\n", r, b, g );
+		change_lightsource_color( &room->torchs[0], rgba_to_hex( r, g, b, 255) );
+		change_lightsource_color( &room->torchs[1], rgba_to_hex( b, r, g, 255) );
+		change_lightsource_color( &room->torchs[2], rgba_to_hex( g, b, r, 255) );
+		change_lightsource_color( &room->torchs[3], rgba_to_hex( g, r, b, 255) );
+	}
+	for( i32 i = 0; i < 4; i++ )
+	{
+		render_light( lightmap, &room->torchs[i], renderer );
+	}
+		Lightsource player = { room->player->pos.x + (room->player->pos.w /2) , room->player->pos.y + (room->player->pos.h) - room->player->pos.h/3, 50, rgba_to_hex( r, b, g, 255) };
+		render_light( lightmap, &player, renderer );
 	for( i32 i = 0; i < 4; i++ )
 	{
 		if( NULL != room->doors[i] )

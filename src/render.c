@@ -4,6 +4,7 @@
 u0 render( State * state )
 {
 	SDL_SetRenderTarget( state->renderer, NULL );
+	
 	SDL_SetRenderDrawColor( state->renderer, 0, 0, 0, 255 );
 	SDL_RenderClear( state->renderer );
 	
@@ -12,6 +13,7 @@ u0 render( State * state )
 	if( !state->dungeon.transition.animating )
 		render_player( &state->player, &state->textures, state->renderer  );
 	render_light_map( &state->lightmap, state->renderer );
+	
 	
 	print_app_info( state->renderer, &state->app_info );
 	SDL_RenderPresent( state->renderer );
