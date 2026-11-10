@@ -151,7 +151,7 @@ u0 room_collision( Room * room )
 u0 update_room( Animation * animation, i32 * next_room,  i32 * dir, Room * room, LightMap * lightmap, SDL_Renderer * renderer )
 {
  render_light_rgb( lightmap, &room->torch, renderer, 255, 255,255 );
-///	Lightsource player = { room->player->pos.x + room->player->pos.w /2 , room->player->pos.y + room->player->pos.h /2,   100 };
+	///	Lightsource player = { room->player->pos.x + room->player->pos.w /2 , room->player->pos.y + room->player->pos.h /2,   100 };
  	//render_light_rgb( lightmap, &player, renderer, 255, 255,255 );
 	for( i32 i = 0; i < 4; i++ )
 	{

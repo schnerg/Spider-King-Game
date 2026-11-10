@@ -9,7 +9,7 @@ u0 print_SDL3_library_info()
 	return;
 }
 
-u0 print_SDL3_render_info( SDL_Window * window )
+u0 print_SDL3_render_info()
 {
 	SDL_Log("availble renderer drivers:");
 	for( i32 i = 0; i< SDL_GetNumRenderDrivers(); i++ )
@@ -29,7 +29,7 @@ u0 init( State * state )
 	state->window = SDL_CreateWindow( "spiderking", SCREEN_WIDTH, SCREEN_HEIGHT, SDL_WINDOW_RESIZABLE );
  	
 	print_SDL3_library_info();
-	print_SDL3_render_info( state->window );
+	print_SDL3_render_info();
 	//state->renderer = SDL_CreateRenderer( state->window, NULL );
 	
 	state->renderer = SDL_CreateGPURenderer( NULL, state->window );
