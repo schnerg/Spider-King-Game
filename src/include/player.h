@@ -19,6 +19,8 @@ typedef struct
 	bool filp;
 	i32 texture_frame_id;
 	SDL_FRect pos;
+	f64 fire_speed;
+	bool can_fire;
 	f64 speed;
 }Player;
 

@@ -9,12 +9,26 @@ u0 init_player( Player * player, i32 x, i32 y, i32 w, i32 h )
 	player->pos.w = w;
 	player->pos.h = h;
 	player->speed = 0.09;
+	player->can_fire = true;
+	player->fire_speed = 5;// persecond
 	return;
 }
 
 
 u0 update_player( Player * player, App_info * app_info )
 {
+	
+	static f32 time;
+	if( player->can_fire == false)
+	{
+		time -= app_info->delta_time;
+		if( time < 0 )
+		{
+			time = 1000 / player->fire_speed;
+			player->can_fire = true;
+		}
+	}
+
 	i32 numkeys;
 	const bool * keys;
 	keys = SDL_GetKeyboardState( &numkeys);

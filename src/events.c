@@ -15,24 +15,31 @@ u0 events( State * state )
 			{
 				state->app_info.running = false;
 			}break;
-			case SDL_EVENT_KEY_DOWN:
-			{
-				if( state->particles.index >= PARTICLE_LIMIT )
-					state->particles.index = 0;
-				if( e.key.key == SDLK_RIGHT )
-					create_particle_ex( &state->particles.particles[state->particles.index++], state->player.pos.x + state->player.pos.w / 2, state->player.pos.y + state->player.pos.h, PROJECTILE_SPEED, PARTICLE_DIR_RIGHT, 0, PROJECTILE_LIFE_TIME, true, PROJECTILE_BRIGHTNESS  );
-				else if( e.key.key == SDLK_UP )
-					create_particle_ex( &state->particles.particles[state->particles.index++], state->player.pos.x + state->player.pos.w / 2, state->player.pos.y + state->player.pos.h, PROJECTILE_SPEED, PARTICLE_DIR_UP, 0, PROJECTILE_LIFE_TIME, true, PROJECTILE_BRIGHTNESS  );
-				else if( e.key.key == SDLK_LEFT )
-					create_particle_ex( &state->particles.particles[state->particles.index++], state->player.pos.x + state->player.pos.w / 2, state->player.pos.y + state->player.pos.h, PROJECTILE_SPEED, PARTICLE_DIR_LEFT, 0, PROJECTILE_LIFE_TIME, true, PROJECTILE_BRIGHTNESS  );
-				else if( e.key.key == SDLK_DOWN )
-					create_particle_ex( &state->particles.particles[state->particles.index++], state->player.pos.x + state->player.pos.w / 2, state->player.pos.y + state->player.pos.h, PROJECTILE_SPEED, PARTICLE_DIR_DOWN, 0, PROJECTILE_LIFE_TIME, true, PROJECTILE_BRIGHTNESS  );
-			}break;
+			
 			default:
 			{
 			}break;
 		}
 	}
-	
+	i32 numkeys;
+	const bool * keys;
+	keys = SDL_GetKeyboardState( &numkeys);
+	if( numkeys > 0 )
+	{
+		if( state->player.can_fire && ( keys[SDL_SCANCODE_DOWN] || keys[SDL_SCANCODE_RIGHT] || keys[SDL_SCANCODE_LEFT] || keys[SDL_SCANCODE_UP] ) )
+		{
+			state->player.can_fire = false;
+			if( state->particles.index >= PARTICLE_LIMIT )
+				state->particles.index = 0;
+			if( keys[SDL_SCANCODE_UP] )
+				create_particle_ex( &state->particles.particles[state->particles.index++], state->player.pos.x + state->player.pos.w / 2, state->player.pos.y + state->player.pos.h, PROJECTILE_SPEED, PARTICLE_DIR_UP, 0, PROJECTILE_LIFE_TIME, true, true, PROJECTILE_BRIGHTNESS  );
+			else if( keys[SDL_SCANCODE_DOWN] )
+				create_particle_ex( &state->particles.particles[state->particles.index++], state->player.pos.x + state->player.pos.w / 2, state->player.pos.y + state->player.pos.h, PROJECTILE_SPEED, PARTICLE_DIR_DOWN, 0, PROJECTILE_LIFE_TIME, true, true, PROJECTILE_BRIGHTNESS  );
+			else if( keys[SDL_SCANCODE_LEFT] )
+				create_particle_ex( &state->particles.particles[state->particles.index++], state->player.pos.x + state->player.pos.w / 2, state->player.pos.y + state->player.pos.h, PROJECTILE_SPEED, PARTICLE_DIR_LEFT, 0, PROJECTILE_LIFE_TIME, true, true, PROJECTILE_BRIGHTNESS  );
+			else if( keys[SDL_SCANCODE_RIGHT] )
+				create_particle_ex( &state->particles.particles[state->particles.index++], state->player.pos.x + state->player.pos.w / 2, state->player.pos.y + state->player.pos.h, PROJECTILE_SPEED, PARTICLE_DIR_RIGHT, 0, PROJECTILE_LIFE_TIME, true, true, PROJECTILE_BRIGHTNESS  );
+		}
+	}
 	return;
 }

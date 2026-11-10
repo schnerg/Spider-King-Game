@@ -11,11 +11,12 @@ u0 free_room( Room * room )
 }
 
 
-Room * generate_room( Player * player, i8 * layout, i32 index, i32 dungeon_width, i32 dungeon_height , App_info * app_info)
+Room * generate_room( Player * player, i8 * layout, i32 index, i32 dungeon_width, i32 dungeon_height , App_info * app_info, Particles * particles)
 {
 	
 	Room * room = calloc( 1, sizeof( Room ) );
 	room->player = player;
+	room->particles = particles;
 	room->app_info = app_info;
 	room->x_offset = 0;
 	room->y_offset = 0;
@@ -155,10 +156,50 @@ u0 room_collision( Room * room )
 		for( i32 x = 0; x < ROOM_WIDTH; x++ )
 		{
 			//init_rect( &dest, , , CELL_SIZE, CELL_SIZE );
-			init_rect( &dest, x * CELL_SIZE , y * CELL_SIZE, CELL_SIZE, CELL_SIZE );	
+			init_rect( &dest, x * CELL_SIZE , y * CELL_SIZE, CELL_SIZE+1, CELL_SIZE +1 );	
 
+				//particles
+			if( x == 0 || y == 0 || x == ROOM_WIDTH - 1 || y == ROOM_HEIGHT - 1 )
+			{
+				for( i32 i = 0; i < PARTICLE_LIMIT; i++ )
+				{
+					if( room->particles->particles[i].on && room->particles->particles[i].tangible && is_particle_touching( &dest, (i32)room->particles->particles[i].position.x, (i32)room->particles->particles[i].position.y ) )
+					{
+						f32 angle;
+						if( y == 0 )
+						{
+							room->particles->particles[i].position.y -= diff( room->particles->particles[i].position.y, dest.y + dest.h + 1 );						
+							angle = PARTICLE_DIR_DOWN;
+						}
+						else if( x == 0 )
+						{
+							room->particles->particles[i].position.x -= diff( room->particles->particles[i].position.x, dest.x + dest.w +1 );	
+							angle = PARTICLE_DIR_RIGHT;
+						}
+						else if( x == ROOM_WIDTH - 1)
+						{
+							room->particles->particles[i].position.x -= diff( room->particles->particles[i].position.x, dest.x - 1 )	;				
+							angle = PARTICLE_DIR_LEFT;
+						}
+						else if( y == ROOM_HEIGHT - 1 )
+						{
+							room->particles->particles[i].position.y -= diff( room->particles->particles[i].position.y, dest.y - 1 )	;			
+							angle = PARTICLE_DIR_UP;
+						}
+						room->particles->particles[i].on = false;//position.y -= diff( room->particles->particles[i].position.y, dest.y - dest.h )	;				
+						for( i32 count = 0; count < 10; count++ )
+						{
+							if( room->particles->index >= PARTICLE_LIMIT )
+								room->particles->index = 0;
+							create_particle_ex( &room->particles->particles[room->particles->index++], room->particles->particles[i].position.x , room->particles->particles[i].position.y, rand_in_range(3, 10), random_float( angle -1.5f, angle + 1.5f ), 0, rand_in_range( 1, 10 ), true, false, rand_in_range( 1, 15)  );
+						}	
+					}
+				}
+			}
+			init_rect( &dest, x * CELL_SIZE , y * CELL_SIZE, CELL_SIZE, CELL_SIZE );	
+			// player 
 			if( x == 0 && is_touching( &room->player->pos, &dest ) )
-				room->player->pos.x -= diff( room->player->pos.x, dest.x + dest.h + 1);
+				room->player->pos.x -= diff( room->player->pos.x, dest.x + dest.w + 1);
 			
 			if( y == 0 && is_touching( &room->player->pos, &dest ) )
 				room->player->pos.y -= diff( room->player->pos.y, dest.y + dest.h + 1 );
@@ -176,16 +217,17 @@ u0 room_collision( Room * room )
 
 u0 update_room( Animation * animation, i32 * next_room,  i32 * dir, Room * room, LightMap * lightmap, SDL_Renderer * renderer )
 {
- 
+	
 	//render_light_rgb( lightmap, &room->room_light, renderer, 255, 255, 255 );
-
 	for( i32 i = 0; i < 4; i++ )
-		render_light_rgb( lightmap, &room->torchs[i], renderer,247, 152,84 );
+		render_light_rgb( lightmap, &room->torchs[i], renderer, 249, 217, 123 );
+		//render_light_rgb( lightmap, &room->torchs[i], renderer,247, 152,84 );
 
 	//render_light_rgb( lightmap, &room->torchs[i], renderer, 249, 217, 123 );
 		Lightsource player = { room->player->pos.x + (room->player->pos.w /2) , room->player->pos.y + (room->player->pos.h) - room->player->pos.h/3,   50 };
  	//render_light_rgb( lightmap, &player, renderer, 255, 255,255 );
-		render_light_rgb( lightmap, &player, renderer,247, 152,84 );
+		//render_light_rgb( lightmap, &player, renderer,247, 152,84 );
+		render_light_rgb( lightmap, &player, renderer, 249, 217, 123 );
 	for( i32 i = 0; i < 4; i++ )
 	{
 		if( NULL != room->doors[i] )

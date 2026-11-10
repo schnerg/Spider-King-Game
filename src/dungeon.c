@@ -2,12 +2,13 @@
 
 u0 generate_dungeon_layout( Dungeon * dungeon );
 
-u0 init_dungeon( Dungeon * dungeon, Player * player, App_info * app_info )
+u0 init_dungeon( Dungeon * dungeon, Player * player, App_info * app_info, Particles * particles )
 {
 	for( i32 i = 0; i < NUM_OF_POSSIBLE_ROOMS; i++ )
 		dungeon->rooms[i] = NULL;
 	dungeon->player = player;
 	dungeon->app_info = app_info;
+	dungeon->particles = particles;
 	start_animation( &dungeon->transition, false, 1000 / ROOM_TRANSITION_FRAMES );
 	return;
 }
@@ -182,7 +183,7 @@ u0 generate_dungeon_layout( Dungeon * dungeon )
 	for( i32 i = 0; i < NUM_OF_POSSIBLE_ROOMS; i++ )
 	{
 		if( 0 < dungeon->layout[i] )
-			dungeon->rooms[i] = generate_room( dungeon->player, dungeon->layout, i, DUNGEON_WIDTH, DUNGEON_HEIGHT, dungeon->app_info );
+			dungeon->rooms[i] = generate_room( dungeon->player, dungeon->layout, i, DUNGEON_WIDTH, DUNGEON_HEIGHT, dungeon->app_info, dungeon->particles );
 	}
 	dungeon->current_room = dungeon->rooms[dungeon->start_room];
 	return;

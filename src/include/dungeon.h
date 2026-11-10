@@ -3,6 +3,7 @@
 
 #include "sys/global.h"
 #include "app_info.h"
+#include "particles.h"
 #include "lighting.h"
 #include "textures.h"
 #include "tools.h"
@@ -26,7 +27,7 @@ typedef struct
 	List queue;
 	List end_rooms;
 	//List spawned_rooms;
-
+	Particles * particles;
 	// other stuff	
 	Animation transition;
 
@@ -50,7 +51,8 @@ u0 render_dungeon( Dungeon * dungeon, Textures * textures, SDL_Renderer * render
 //u0 update_dungeon( Dungeon * dungeon, LightMap * lightmap );
 //u0 update_dungeon( Dungeon * dungeon, LightMap * lightmap, Textures * textures, SDL_Renderer * renderer );
 u0 update_dungeon( Dungeon * dungeon, LightMap * lightmap, SDL_Renderer * renderer );
-u0 init_dungeon( Dungeon * dungeon, Player * player, App_info * app_info );
+//u0 init_dungeon( Dungeon * dungeon, Player * player, App_info * app_info );
+u0 init_dungeon( Dungeon * dungeon, Player * player, App_info * app_info, Particles * particles );
 u0 setup_dungeon( Dungeon * dungeon );
 
 #endif
