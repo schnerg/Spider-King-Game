@@ -1,6 +1,13 @@
 #include "include/particles.h"
 
 
+u0 reset_pariticles( Particles * particles )
+{
+	for( i32 i = 0; i < PARTICLE_LIMIT; i++ )
+		particles->particles[i].on = false;
+	return;
+}
+
 u0 init_particles( Particles * particles )
 {
 	particles->index = 0;

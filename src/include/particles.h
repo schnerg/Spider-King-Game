@@ -47,5 +47,6 @@ u0 update_particle_ex( Particle * p, f32 delta_time, LightMap * lightmap, SDL_Re
 u0 accelerate_particle( Particle * p, SDL_FPoint * v );
 
 
+u0 reset_pariticles( Particles * particles );
 u0 init_particles( Particles * particls );
 #endif

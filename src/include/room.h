@@ -34,7 +34,8 @@ typedef struct
 	Player * player;
 	Tile tiles[ROOM_WIDTH * ROOM_HEIGHT];
 	App_info * app_info;
-	Lightsource torch;
+	Lightsource torchs[4];
+	Lightsource room_light;
 }Room;
 
 

@@ -8,6 +8,7 @@
 #include "textures.h"
 
 
+#define TORCH_BRIGHTNESS 300
 
 
 typedef struct

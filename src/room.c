@@ -20,7 +20,12 @@ Room * generate_room( Player * player, i8 * layout, i32 index, i32 dungeon_width
 	room->x_offset = 0;
 	room->y_offset = 0;
 	i32 num_of_possible_rooms = dungeon_width * dungeon_height;
-	init_lightsource( &room->torch, ( ( ROOM_WIDTH * CELL_SIZE )  / 2), ( ( ROOM_HEIGHT * CELL_SIZE ) / 2), 400 );
+	
+	init_lightsource( &room->room_light, ( ( ROOM_WIDTH * CELL_SIZE )  / 2), ( ( ROOM_HEIGHT * CELL_SIZE ) / 2), 400 );
+
+	//init_lightsource( &room->torchs[0], , ( ( ROOM_HEIGHT * CELL_SIZE ) / 2), 400 );
+	//init_lightsource( &room->torchs[1], ( ( ROOM_WIDTH * CELL_SIZE )  / 2), ( ( ROOM_HEIGHT * CELL_SIZE ) / 2), 400 );
+
 	// check if needs doorway	
 	for( i32 i = 0; i < 4; i++ )
 		room->doors[i] = NULL;
@@ -41,7 +46,21 @@ Room * generate_room( Player * player, i8 * layout, i32 index, i32 dungeon_width
 	if( index > dungeon_width && layout[index - dungeon_width] != 0 )
 		room->doors[DOOR_UP] = init_doorway( index - dungeon_width, ( ROOM_WIDTH / 2 ) * CELL_SIZE, 0 );
 
-
+	//init_torches
+	for( i32 y = 0; y < ROOM_HEIGHT; y++  )
+	{
+		for( i32 x = 0; x < ROOM_WIDTH; x++ )
+		{
+			if( x == (ROOM_WIDTH / 4 ) && y == 0 )
+				init_lightsource( &room->torchs[0], ( x * CELL_SIZE ) + (CELL_SIZE / 2),( y * CELL_SIZE) + (CELL_SIZE / 2), TORCH_BRIGHTNESS );
+			if( x == (ROOM_WIDTH / 4 ) && y == ROOM_HEIGHT - 1  )
+				init_lightsource( &room->torchs[2], ( x * CELL_SIZE ) + (CELL_SIZE / 2),( y * CELL_SIZE) + (CELL_SIZE / 2), TORCH_BRIGHTNESS );
+			if( x == (ROOM_WIDTH / 4 ) * 3 - 1 && y == 0 )
+				init_lightsource( &room->torchs[1], ( x * CELL_SIZE ) + (CELL_SIZE / 2 ),( y * CELL_SIZE) + (CELL_SIZE / 2) , TORCH_BRIGHTNESS );
+			if( x == (ROOM_WIDTH / 4 ) * 3 - 1 && y == ROOM_HEIGHT - 1  )
+				init_lightsource( &room->torchs[3], ( x * CELL_SIZE ) + (CELL_SIZE / 2 ),( y * CELL_SIZE) + (CELL_SIZE / 2) , TORCH_BRIGHTNESS );
+		}
+	}
 
 	//generate walls && floors; TILES
 	for( i32 y = 0; y < ROOM_HEIGHT; y++  )
@@ -72,6 +91,7 @@ Room * generate_room( Player * player, i8 * layout, i32 index, i32 dungeon_width
 				init_tile( &room->tiles[ y * ROOM_WIDTH + x], rand_in_range( STONE_FLOOR_F0, STONE_FLOOR_F3 ) );
 		}
 	}
+
 	return room;
 }
 
@@ -112,6 +132,12 @@ u0 render_room( Room * room, Textures * textures, SDL_Renderer * renderer )
 			}
 		}
 	}
+	for( i32 i = 0; i < 4; i++ )
+	{
+		init_rect( &dest, room->torchs[i].x - (CELL_SIZE / 2 ) + room->x_offset, room->torchs[i].y - ( CELL_SIZE / 2 )+ room->y_offset, CELL_SIZE, CELL_SIZE );
+		set_src_rect( &textures->src, TORCH_F0 );
+		SDL_RenderTexture( renderer, textures->sprites, &textures->src, &dest );
+	}
 	return;
 }
 
@@ -150,9 +176,16 @@ u0 room_collision( Room * room )
 
 u0 update_room( Animation * animation, i32 * next_room,  i32 * dir, Room * room, LightMap * lightmap, SDL_Renderer * renderer )
 {
- render_light_rgb( lightmap, &room->torch, renderer, 255, 255,255 );
-	///	Lightsource player = { room->player->pos.x + room->player->pos.w /2 , room->player->pos.y + room->player->pos.h /2,   100 };
+ 
+	//render_light_rgb( lightmap, &room->room_light, renderer, 255, 255, 255 );
+
+	for( i32 i = 0; i < 4; i++ )
+		render_light_rgb( lightmap, &room->torchs[i], renderer,247, 152,84 );
+
+	//render_light_rgb( lightmap, &room->torchs[i], renderer, 249, 217, 123 );
+		Lightsource player = { room->player->pos.x + (room->player->pos.w /2) , room->player->pos.y + (room->player->pos.h) - room->player->pos.h/3,   50 };
  	//render_light_rgb( lightmap, &player, renderer, 255, 255,255 );
+		render_light_rgb( lightmap, &player, renderer,247, 152,84 );
 	for( i32 i = 0; i < 4; i++ )
 	{
 		if( NULL != room->doors[i] )
@@ -161,7 +194,6 @@ u0 update_room( Animation * animation, i32 * next_room,  i32 * dir, Room * room,
 				start_animation( animation, true, 1000 / ROOM_TRANSITION_FRAMES );
 				*next_room = room->doors[i]->room_index;
 				*dir = i;
-
 				if( i == DOOR_UP )
 					init_rect( &room->player->pos, room->player->pos.x, ( ( ( ROOM_HEIGHT * CELL_SIZE ) - CELL_SIZE ) - CELL_SIZE) -10, CELL_SIZE, CELL_SIZE );
 				if( i == DOOR_DOWN )
@@ -170,7 +202,6 @@ u0 update_room( Animation * animation, i32 * next_room,  i32 * dir, Room * room,
 					init_rect( &room->player->pos,(( ( ROOM_WIDTH * CELL_SIZE) - CELL_SIZE )- CELL_SIZE) -10, room->player->pos.y, CELL_SIZE, CELL_SIZE );
 				if( i == DOOR_RIGHT )
 					init_rect( &room->player->pos, CELL_SIZE + 1, room->player->pos.y, CELL_SIZE, CELL_SIZE );
-					
 				break;
 			}
 	}
