@@ -15,7 +15,16 @@ u0 events( State * state )
 			{
 				state->app_info.running = false;
 			}break;
-			
+			case SDL_EVENT_KEY_DOWN:
+			{
+				switch( e.key.key )
+				{
+					case SDLK_ESCAPE:
+					{
+						state->ui.paused = ( state->ui.paused == false )?true:false;
+					}break;
+				}
+			}break;
 			default:
 			{
 			}break;

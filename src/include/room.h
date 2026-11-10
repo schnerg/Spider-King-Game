@@ -46,7 +46,7 @@ u0 free_room( Room * room );
 //Room * generate_room( i8 * layout, i32 index, i32 dungeon_width, i32 dungeon_height );
 //Room * generate_room( Player * player, i8 * layout, i32 index, i32 dungeon_width, i32 dungeon_height );
 //Room * generate_room( Player * player, i8 * layout, i32 index, i32 dungeon_width, i32 dungeon_height, App_info * app_info );
-Room * generate_room( Player * player, i8 * layout, i32 index, i32 dungeon_width, i32 dungeon_height , App_info * app_info, Particles * particles);
+Room * generate_room( Player * player, u8 * layout, i32 index, i32 dungeon_width, i32 dungeon_height , App_info * app_info, Particles * particles);
 //u0 update_room( bool * transitioning, i32 * next_room, Room * room );
 //u0 update_room( bool * transitioning, i32 * next_room, i32 * dir, Room * room );
 //u0 update_room( Animation * animation, i32 * next_room, i32 * dir, Room * room );

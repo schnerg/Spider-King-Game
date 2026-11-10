@@ -11,7 +11,7 @@ u0 free_room( Room * room )
 }
 
 
-Room * generate_room( Player * player, i8 * layout, i32 index, i32 dungeon_width, i32 dungeon_height , App_info * app_info, Particles * particles)
+Room * generate_room( Player * player, u8 * layout, i32 index, i32 dungeon_width, i32 dungeon_height , App_info * app_info, Particles * particles)
 {
 	
 	Room * room = calloc( 1, sizeof( Room ) );
@@ -250,7 +250,7 @@ u0 update_room( Animation * animation, i32 * next_room,  i32 * dir, Room * room,
 {
 	
 	//render_light_rgb( lightmap, &room->room_light, renderer, 255, 255, 255 );
-	static u8 r = 255, g = 0, b = 0;
+	static u8 r = 0, g = 255, b = 0;
 	static i32 speed = 60;
 
 	static i32 timer = 0;	
@@ -267,9 +267,11 @@ u0 update_room( Animation * animation, i32 * next_room,  i32 * dir, Room * room,
 	}
 	for( i32 i = 0; i < 4; i++ )
 	{
+	//	change_lightsource_color( &room->torchs[i], rgba_to_hex( r, g, b, 255) );
 		render_light( lightmap, &room->torchs[i], renderer );
 	}
 		Lightsource player = { room->player->pos.x + (room->player->pos.w /2) , room->player->pos.y + (room->player->pos.h) - room->player->pos.h/3, 50, rgba_to_hex( r, b, g, 255) };
+		//Lightsource player = { room->player->pos.x + (room->player->pos.w /2) , room->player->pos.y + (room->player->pos.h) - room->player->pos.h/3, 50, rgba_to_hex( r, g, b, 255) };
 		render_light( lightmap, &player, renderer );
 	for( i32 i = 0; i < 4; i++ )
 	{

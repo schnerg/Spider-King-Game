@@ -36,7 +36,7 @@ typedef struct
 	App_info * app_info;
 	// 
 	Room * rooms[NUM_OF_POSSIBLE_ROOMS];
-	i8 layout[NUM_OF_POSSIBLE_ROOMS];
+	u8 layout[NUM_OF_POSSIBLE_ROOMS];
 	i32 start_room;
 	i32 transition_dir;
 	i32 current_room_index;

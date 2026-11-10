@@ -49,6 +49,7 @@ u0 render_light( LightMap * lightmap, Lightsource * lightsource, SDL_Renderer * 
 
 u0 render_light_map( LightMap * lightmap, SDL_Renderer * renderer )
 {
+	SDL_SetRenderTarget( renderer, NULL );
 	SDL_RenderTexture( renderer, lightmap->lightmap, NULL, NULL );
 	return;
 }

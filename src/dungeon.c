@@ -155,7 +155,7 @@ u0 generate_dungeon_layout( Dungeon * dungeon )
 		setup_dungeon( dungeon );
 		return;
 	}
-	
+/*	
 	for( i32 y = 0; y < DUNGEON_HEIGHT; y++ )
 	{
 		for( i32 x = 0; x < DUNGEON_WIDTH; x++ )
@@ -170,7 +170,7 @@ u0 generate_dungeon_layout( Dungeon * dungeon )
 		}
 		printf( "\n" );
 	}
-
+*/
 	for( i32 i = 0; i < dungeon->queue.count; i++ )
 		free( dungeon->queue.items[i] );
 	for( i32 i = 0; i < dungeon->end_rooms.count; i++ )

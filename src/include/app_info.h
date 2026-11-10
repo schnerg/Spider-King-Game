@@ -4,6 +4,7 @@
 #include <SDL3/SDL.h>
 #include "sys/global.h"
 #include "strings.h"
+#include "colors.h"
 
 // aspect ration 16:9
 #define FPS 60

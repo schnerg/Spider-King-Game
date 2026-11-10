@@ -6,6 +6,7 @@
 #include "lighting.h"
 #include "particles.h"
 #include "app_info.h"
+#include "ui.h"
 #include "player.h"
 #include "dungeon.h"
 #include "textures.h"
@@ -23,6 +24,7 @@ typedef struct
 	Player player;
 	Textures textures;
 	Particles particles;
+	UI ui;
 }State;
 
 #endif

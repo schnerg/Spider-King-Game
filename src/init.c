@@ -40,5 +40,7 @@ u0 init( State * state )
  	init_textures( &state->textures, state->renderer );
 	init_particles( &state->particles );
  	setup_dungeon( &state->dungeon );
+ 	
+	init_ui( &state->ui, state->dungeon.layout, state->renderer );
 	return;
 }
