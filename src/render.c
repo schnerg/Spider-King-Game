@@ -18,7 +18,7 @@ u0 render( State * state )
 
 	if( state->ui.paused )
 		render_pause( &state->ui );
-	print_app_info( state->renderer, &state->app_info );
+	//print_app_info( state->renderer, &state->app_info );
 	SDL_RenderPresent( state->renderer );
 	return;
 }

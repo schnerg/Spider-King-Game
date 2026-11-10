@@ -11,6 +11,7 @@ u0 init_list( List * list, i32 item_size )
 	return;
 }
 
+
 u0 append_to_list( List * list, u0 * item )
 {
 	if( NULL == list->items )

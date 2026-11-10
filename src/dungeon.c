@@ -1,6 +1,6 @@
 #include "include/dungeon.h"
 
-u0 generate_dungeon_layout( Dungeon * dungeon );
+bool generate_dungeon_layout( Dungeon * dungeon );
 
 u0 init_dungeon( Dungeon * dungeon, Player * player, App_info * app_info, Particles * particles )
 {
@@ -10,6 +10,8 @@ u0 init_dungeon( Dungeon * dungeon, Player * player, App_info * app_info, Partic
 	dungeon->app_info = app_info;
 	dungeon->particles = particles;
 	start_animation( &dungeon->transition, false, 1000 / ROOM_TRANSITION_FRAMES );
+	init_list( &dungeon->queue, sizeof( i32 * ) );
+	init_list( &dungeon->end_rooms, sizeof( i32 * ) );
 	return;
 }
 
@@ -57,8 +59,9 @@ u0 update_dungeon( Dungeon * dungeon, LightMap * lightmap, SDL_Renderer * render
 
 i32 get_neighbour_count( Dungeon * dungeon, i32 index )
 {
-	i32 count = 0;
-
+	//i32 count = 0;
+	return dungeon->layout[index - DUNGEON_WIDTH] + dungeon->layout[index + DUNGEON_WIDTH] + dungeon->layout[index + 1] + dungeon->layout[index - 1];
+	/*
 	// check left;
 	if( index > 1 && dungeon->layout[index - 1] != 0 )
 		count++;
@@ -68,16 +71,20 @@ i32 get_neighbour_count( Dungeon * dungeon, i32 index )
 	// check below	
 	if( index < NUM_OF_POSSIBLE_ROOMS - 1 - DUNGEON_WIDTH && dungeon->layout[index + DUNGEON_WIDTH] != 0 )
 		count++;
-
 	if( index > DUNGEON_WIDTH && dungeon->layout[index - DUNGEON_WIDTH] != 0 )
 		count++;
-	return count;
+		*/
+	//return count;
 }
 
 
 bool visit_cell( Dungeon * dungeon, i32 index )
 {
-	if( dungeon->layout[index] != 0 || get_neighbour_count( dungeon, index ) > 1 || dungeon->room_count > MAX_ROOMS || rand_in_range( 1, 2) == 1 )
+	if( dungeon->room_count >= MAX_ROOMS )
+		return false;
+	if( dungeon->layout[index] != 0 || get_neighbour_count( dungeon, index ) > 1 ) //  || dungeon->room_count > MAX_ROOMS || rand() % 2 == 0 ) 
+		return false;
+	if( rand() % 2 == 0 )
 		return false;
 	dungeon->layout[index] = 1;
 	dungeon->room_count++;
@@ -90,58 +97,77 @@ bool visit_cell( Dungeon * dungeon, i32 index )
 
 u0 setup_dungeon( Dungeon * dungeon )
 {	
+	bool done = false;
+	while( !done )
+	{
+		for( i32 i = 0; i < NUM_OF_POSSIBLE_ROOMS; i++ )
+			if( dungeon->rooms[i] != NULL )
+				free_room( dungeon->rooms[i] );
+		for( i32 i = 0; i < NUM_OF_POSSIBLE_ROOMS; i++ )
+			dungeon->layout[i] = 0;
+		for( i32 i = 0; i < dungeon->queue.count; i++ )
+			free( dungeon->queue.items[i] );
+		if( dungeon->queue.items != NULL )
+			free( dungeon->queue.items );
+		for( i32 i = 0; i < dungeon->end_rooms.count; i++ )
+			free( dungeon->end_rooms.items[i] );
+		if( dungeon->end_rooms.items != NULL )
+			free( dungeon->end_rooms.items );
 
-	for( i32 i = 0; i < NUM_OF_POSSIBLE_ROOMS; i++ )
-		if( dungeon->rooms[i] != NULL )
-			free_room( dungeon->rooms[i] );
-		 
-	for( i32 i = 0; i < NUM_OF_POSSIBLE_ROOMS; i++ )
-		dungeon->layout[i] = 0;
-	for( i32 i = 0; i < dungeon->queue.count; i++ )
-		free( dungeon->queue.items[i] );
-	for( i32 i = 0; i < dungeon->end_rooms.count; i++ )
-		free( dungeon->end_rooms.items[i] );
+		init_list( &dungeon->queue, sizeof( i32 * ) );
+		init_list( &dungeon->end_rooms, sizeof( i32 * ) );
+		
+		dungeon->room_count = 0;
 
-	init_list( &dungeon->queue, sizeof( i32 * ) );
-	init_list( &dungeon->end_rooms, sizeof( i32 * ) );
+		i32 index = rand_in_range( ROOM_WIDTH, NUM_OF_POSSIBLE_ROOMS - ROOM_WIDTH + 1 );
+		dungeon->start_room = index;
+		dungeon->current_room_index = index;
+		visit_cell( dungeon, index );
+ 		done = generate_dungeon_layout( dungeon );
+	}
+
+		for( i32 i = 0; i < dungeon->queue.count; i++ )
+			free( dungeon->queue.items[i] );
+		if( dungeon->queue.items != NULL )
+			free( dungeon->queue.items );
+		for( i32 i = 0; i < dungeon->end_rooms.count; i++ )
+			free( dungeon->end_rooms.items[i] );
+		if( dungeon->end_rooms.items != NULL )
+			free( dungeon->end_rooms.items );
+
+		init_list( &dungeon->queue, sizeof( i32 * ) );
+		init_list( &dungeon->end_rooms, sizeof( i32 * ) );
+		
+		// actually genrate rooms;
+		for( i32 i = 0; i < NUM_OF_POSSIBLE_ROOMS; i++ )
+		{
+			if( 0 < dungeon->layout[i] )
+				dungeon->rooms[i] = generate_room( dungeon->player, dungeon->layout, i, DUNGEON_WIDTH, DUNGEON_HEIGHT, dungeon->app_info, dungeon->particles );
+		}
+		dungeon->current_room = dungeon->rooms[dungeon->start_room];	
 	
-	dungeon->room_count = 0;
-
-	i32 index = rand_in_range( 0, NUM_OF_POSSIBLE_ROOMS - 1 );
-	dungeon->start_room = index;
-	dungeon->current_room_index = index;
-	visit_cell( dungeon, index );
-	generate_dungeon_layout( dungeon );
-	return;
+return;
 }
 
-u0 generate_dungeon_layout( Dungeon * dungeon )
+bool generate_dungeon_layout( Dungeon * dungeon )
 {
-	i32 * queue;
+	i32 *queue;
 	i32 index;
 	i32 x;
-	bool created;
 	while( dungeon->queue.index < dungeon->queue.count )
 	{
-		queue = dungeon->queue.items[dungeon->queue.index++];
+		queue = (i32*)dungeon->queue.items[dungeon->queue.index++];
 		index = *queue;
-		
 		x = index % DUNGEON_HEIGHT;
-
-		created = false;
-
-		if( x > 1 )
-			created = (created == true)? true: visit_cell( dungeon, index - 1);
-
-		if( x < DUNGEON_WIDTH - 1 )
-			created = (created == true)? true: visit_cell( dungeon, index + 1);
-
-		if( index > ( DUNGEON_WIDTH * 2 ) )
-			created = (created == true)? true: visit_cell( dungeon, index - DUNGEON_WIDTH );
-		
-		if( index < ( NUM_OF_POSSIBLE_ROOMS - 1 ) - ( DUNGEON_WIDTH * 2 )  )
-			created = (created == true)? true: visit_cell( dungeon, index + DUNGEON_WIDTH );
-
+		bool branch_left = false;
+		bool branch_right = false;
+		bool branch_up = false;
+		bool branch_down = false;
+		if( x > 1 ) branch_left = visit_cell( dungeon, index - 1);
+		if( x < DUNGEON_WIDTH - 1 ) branch_right = visit_cell( dungeon, index + 1);
+		if( index > ( DUNGEON_WIDTH * 2 )  ) branch_up =  visit_cell( dungeon, index - DUNGEON_WIDTH );
+		if( index < ( NUM_OF_POSSIBLE_ROOMS ) - ( DUNGEON_WIDTH * 2 )  ) branch_down = visit_cell( dungeon, index + DUNGEON_WIDTH );
+		bool created =  branch_left || branch_right || branch_up || branch_down ;
 		if( false == created )
 		{
 			i32 * i = calloc( 1, sizeof( i32 ) );
@@ -150,44 +176,15 @@ u0 generate_dungeon_layout( Dungeon * dungeon )
 		}
 	}
 
-	if( dungeon->room_count < MIN_ROOMS )
+	if( dungeon->room_count < MIN_ROOMS || dungeon->end_rooms.count < MIN_END_ROOMS )
 	{
-		setup_dungeon( dungeon );
-		return;
+		return false;
 	}
-/*	
-	for( i32 y = 0; y < DUNGEON_HEIGHT; y++ )
-	{
-		for( i32 x = 0; x < DUNGEON_WIDTH; x++ )
-		{
-			index = y * DUNGEON_WIDTH + x;
-			if( 0 == dungeon->layout[index] )
-				printf(".");
-			else if( index == dungeon->start_room )
-				printf("@");
-			else
-				printf("#");
-		}
-		printf( "\n" );
-	}
-*/
-	for( i32 i = 0; i < dungeon->queue.count; i++ )
-		free( dungeon->queue.items[i] );
-	for( i32 i = 0; i < dungeon->end_rooms.count; i++ )
-		free( dungeon->end_rooms.items[i] );
 
-	init_list( &dungeon->queue, sizeof( i32 * ) );
-	init_list( &dungeon->end_rooms, sizeof( i32 * ) );
-	
-	// actually genrate rooms;
-	for( i32 i = 0; i < NUM_OF_POSSIBLE_ROOMS; i++ )
-	{
-		if( 0 < dungeon->layout[i] )
-			dungeon->rooms[i] = generate_room( dungeon->player, dungeon->layout, i, DUNGEON_WIDTH, DUNGEON_HEIGHT, dungeon->app_info, dungeon->particles );
-	}
-	dungeon->current_room = dungeon->rooms[dungeon->start_room];
-	return;
+	return true;
 }
+
+
 
 u0 render_dungeon( Dungeon * dungeon, Textures * textures, SDL_Renderer * renderer )
 {

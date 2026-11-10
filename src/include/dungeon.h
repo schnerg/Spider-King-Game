@@ -12,11 +12,12 @@
 #include "animations.h"
 
 
-#define MIN_ROOMS 7 
+#define MIN_END_ROOMS 5
+#define MIN_ROOMS 7
 #define MAX_ROOMS 15
 
-#define DUNGEON_WIDTH 8
-#define DUNGEON_HEIGHT 8
+#define DUNGEON_WIDTH 10
+#define DUNGEON_HEIGHT 10
 #define NUM_OF_POSSIBLE_ROOMS DUNGEON_WIDTH * DUNGEON_HEIGHT
 
 typedef struct
@@ -37,6 +38,7 @@ typedef struct
 	// 
 	Room * rooms[NUM_OF_POSSIBLE_ROOMS];
 	u8 layout[NUM_OF_POSSIBLE_ROOMS];
+
 	i32 start_room;
 	i32 transition_dir;
 	i32 current_room_index;
