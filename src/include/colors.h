@@ -16,8 +16,7 @@
 #define FIRE_LIGHT_AMBER 0xFADC7DFF
  
 
-
-
+SDL_Color hex_to_SDL_Color( u32 color );
 u32 rgba_to_hex( u8 red, u8 green, u8 blue, u8 alpha );
 u0 SDL_SetRenderDrawColorHex( SDL_Renderer * renderer, u32 color );
 

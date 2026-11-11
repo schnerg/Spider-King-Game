@@ -6,9 +6,11 @@ u0 update( State * state )
 	update_pause( &state->ui );
 	if( state->ui.paused )
 		return;
-	update_hud( &state->ui, state->dungeon.current_room_index );
 	update_lighting( &state->lightmap, state->renderer );
 	update_dungeon( &state->dungeon, &state->lightmap, state->renderer );
+	update_hud( &state->ui, state->dungeon.current_room_index );
+	
+	
 	if( !state->dungeon.transition.animating )	
 	{
 		for( i32 i = 0; i < PARTICLE_LIMIT; i++ )
@@ -19,5 +21,6 @@ u0 update( State * state )
 	}
 	else
  		reset_pariticles( &state->particles );
+
 	return;
 }

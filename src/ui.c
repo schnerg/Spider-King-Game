@@ -36,7 +36,6 @@ u0 render_map( UI * ui, i32 current_room, i32 x, i32 y )
 				SDL_SetRenderDrawColorHex( ui->renderer, WHITE );
 			else
 				SDL_SetRenderDrawColorHex( ui->renderer, BLACK );
-
 			SDL_RenderFillRect( ui->renderer, &dest);
 		}
 	}
@@ -73,7 +72,7 @@ u0 render_pause( UI * ui )
 
 u0 render_hud( UI * ui )
 {
-	SDL_SetRenderTarget( ui->renderer, NULL );
+	//SDL_SetRenderTarget( ui->renderer, NULL );
 	SDL_RenderTexture( ui->renderer, ui->hud, NULL, NULL );
 	return;
 }

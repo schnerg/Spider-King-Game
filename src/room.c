@@ -253,7 +253,7 @@ u0 update_room( Animation * animation, i32 * next_room,  i32 * dir, Room * room,
 	static u8 r = 0, g = 255, b = 0;
 	static i32 speed = 60;
 
-	static i32 timer = 0;	
+	static i32 timer;	
 	timer -= room->app_info->delta_time;
 	if( timer < 0)
 	{

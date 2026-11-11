@@ -33,9 +33,10 @@ u0 events( State * state )
 	i32 numkeys;
 	const bool * keys;
 	keys = SDL_GetKeyboardState( &numkeys);
+	
 	if( numkeys > 0 )
 	{
-		if( state->player.can_fire && ( keys[SDL_SCANCODE_DOWN] || keys[SDL_SCANCODE_RIGHT] || keys[SDL_SCANCODE_LEFT] || keys[SDL_SCANCODE_UP] ) )
+		if( !state->ui.paused && state->player.can_fire && ( keys[SDL_SCANCODE_DOWN] || keys[SDL_SCANCODE_RIGHT] || keys[SDL_SCANCODE_LEFT] || keys[SDL_SCANCODE_UP] ) )
 		{
 			state->player.can_fire = false;
 			if( state->particles.index >= PARTICLE_LIMIT )

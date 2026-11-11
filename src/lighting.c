@@ -31,6 +31,7 @@ u0 update_lighting( LightMap * lightmap, SDL_Renderer * renderer )
 	SDL_SetRenderTarget( renderer, lightmap->lightmap );
 	SDL_SetRenderDrawColor( renderer, 20, 20, 40, 255 );
 	SDL_RenderClear( renderer );
+	SDL_SetRenderTarget( renderer, NULL );
 	return;
 }
 
@@ -43,6 +44,7 @@ u0 render_light( LightMap * lightmap, Lightsource * lightsource, SDL_Renderer * 
 	SDL_SetTextureBlendMode( lightmap->light_glow, SDL_BLENDMODE_ADD );
 	SDL_FRect dest = { lightsource->x - lightsource->brightness, lightsource->y - lightsource->brightness, lightsource->brightness *2.0f, lightsource->brightness *2.0f };
 	SDL_RenderTexture( renderer, lightmap->light_glow, NULL, &dest );
+	SDL_SetRenderTarget( renderer, NULL );
 	return;
 }
 

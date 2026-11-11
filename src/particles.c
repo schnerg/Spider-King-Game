@@ -11,6 +11,8 @@ u0 reset_pariticles( Particles * particles )
 u0 init_particles( Particles * particles )
 {
 	particles->index = 0;
+	for( i32 i = 0; i < PARTICLE_LIMIT; i++ )
+		particles->particles[i].on = false;
 	return;
 }
 

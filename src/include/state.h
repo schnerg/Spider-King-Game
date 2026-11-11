@@ -6,6 +6,7 @@
 #include "lighting.h"
 #include "particles.h"
 #include "app_info.h"
+#include "text.h"
 #include "ui.h"
 #include "player.h"
 #include "dungeon.h"
@@ -20,7 +21,9 @@ typedef struct
 	
 	SDL_Window * window;
 	SDL_Renderer * renderer;
-
+	Text message;
+	Fonts fonts;
+	
 	Player player;
 	Textures textures;
 	Particles particles;
