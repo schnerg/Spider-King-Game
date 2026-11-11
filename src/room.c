@@ -219,16 +219,13 @@ u0 room_collision( Room * room )
 u0 update_room( Animation * animation, i32 * next_room,  i32 * dir, Room * room, LightMap * lightmap, SDL_Renderer * renderer )
 {
 
-	//upate_firelight( &room->torchs[0], room->app_info->delta_time );
-	FireLight temp = room->torchs[0];
 	for( i32 i = 0; i < 4; i++ )
 	{
 		upate_firelight( &room->torchs[i], room->app_info->delta_time );
 		render_firelight( lightmap, &room->torchs[i], renderer );
 	}
-		//Lightsource player = { room->player->pos.x + (room->player->pos.w /2) , room->player->pos.y + (room->player->pos.h) - room->player->pos.h/3, 50, rgba_to_hex( r, b, g, 255) };
-		//Lightsource player = { room->player->pos.x + (room->player->pos.w /2) , room->player->pos.y + (room->player->pos.h) - room->player->pos.h/3, 50, rgba_to_hex( r, g, b, 255) };
-	//	render_light( lightmap, &player, renderer );
+	
+
 	for( i32 i = 0; i < 4; i++ )
 	{
 		if( NULL != room->doors[i] )
@@ -248,6 +245,7 @@ u0 update_room( Animation * animation, i32 * next_room,  i32 * dir, Room * room,
 				break;
 			}
 	}
+
 	room_collision( room );
 	update_player( room->player, room->app_info );
 	return;
