@@ -36,8 +36,7 @@ typedef struct
 	Tile tiles[ROOM_WIDTH * ROOM_HEIGHT];
 	App_info * app_info;
 	Particles * particles;
-	Lightsource torchs[4];
-	Lightsource room_light;
+	FireLight torchs[4];
 }Room;
 
 

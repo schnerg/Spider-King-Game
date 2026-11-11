@@ -5,10 +5,13 @@
 #include <SDL3_image/SDL_image.h>
 #include "sys/global.h"
 #include "app_info.h"
+#include "colors.h"
+#include "tools.h"
 #include "textures.h"
 
 
 #define TORCH_BRIGHTNESS 300
+#define TORCH_UPDATE_SPEED 10
 
 
 typedef struct
@@ -21,9 +24,20 @@ typedef struct
 typedef struct
 {
 	i32 x, y;
-	i32 brightness;
+	f32 brightness;
 	u32 color;
 }Lightsource;
+
+
+typedef struct
+{
+	Lightsource source;
+	f32 r, g, b;
+	f32 target_r, target_g, target_b, target_brightness;
+	f32 speed;
+	i32 update_speed;
+	f32 timer;
+}FireLight;
 
 //u0 render_light_rgb( LightMap * lightmap, Lightsource * lightsource, SDL_Renderer * renderer, u8 r, u8 g, u8 b );
 //u0 render_light_rgb( LightMap * lightmap, Lightsource * lightsource, SDL_Renderer * renderer, u8 r, u8 g, u8 b );
@@ -38,5 +52,10 @@ u0 change_lightsource_color( Lightsource * lightsource, u32 color );
 u0 update_lighting( LightMap * lightmap, SDL_Renderer * renderer );
 //u0 render_lighting( LightMap * lightmap, SDL_Renderer * renderer );
 u0 render_light_map( LightMap * lightmap, SDL_Renderer * renderer );
+
+
+u0 render_firelight( LightMap * lightmap, FireLight * firelight, SDL_Renderer * renderer );
+u0 upate_firelight( FireLight * firelight, f32 delta_time );
+u0 init_firelight( FireLight * firelight, i32 x, i32 y, u32 color, f32 change_speed, i32 update_speed  );
 
 #endif

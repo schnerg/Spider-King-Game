@@ -4,8 +4,8 @@ u0 print_SDL3_library_info()
 {
 	const i32 compiled = SDL_VERSION;
 	const i32 linked = SDL_GetVersion();
-	SDL_Log( " compiled agianst sdl version %i.%i.%i ...\n", SDL_VERSIONNUM_MAJOR(compiled), SDL_VERSIONNUM_MINOR(compiled), SDL_VERSIONNUM_MICRO(compiled) );
-	SDL_Log( " linking against version %i.%i.%i ...\n", SDL_VERSIONNUM_MAJOR(linked), SDL_VERSIONNUM_MINOR(linked), SDL_VERSIONNUM_MICRO(linked) );
+	SDL_Log( "compiled agianst sdl version %i.%i.%i ...\n", SDL_VERSIONNUM_MAJOR(compiled), SDL_VERSIONNUM_MINOR(compiled), SDL_VERSIONNUM_MICRO(compiled) );
+	SDL_Log( "linking against version %i.%i.%i ...\n", SDL_VERSIONNUM_MAJOR(linked), SDL_VERSIONNUM_MINOR(linked), SDL_VERSIONNUM_MICRO(linked) );
 	return;
 }
 
