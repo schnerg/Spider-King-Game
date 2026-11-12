@@ -43,6 +43,7 @@ u0 update_player( Player * player, App_info * app_info )
 		if( keys[SDL_SCANCODE_W] )
 			player->pos.y -= player->speed * app_info->delta_time;
 	}
+	init_rect( &player->hitbox, player->pos.x + player->pos.w / 4, player->pos.y + player->pos.h / 4, player->pos.w - player->pos.w /3, player->pos.h - player->pos.h /3.5 );
 	return;
 }
 
@@ -52,5 +53,6 @@ u0 render_player( Player * player, Textures * textures, SDL_Renderer * renderer 
 	SDL_SetRenderDrawColor( renderer, 255, 255, 255, 255 );
 	set_src_rect( &textures->src, player->texture_frame_id );
 	SDL_RenderTexture( renderer, textures->sprites, &textures->src, &player->pos );
+//	SDL_RenderFillRect( renderer, &player->hitbox);
 	return;	
 }

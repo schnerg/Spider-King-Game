@@ -2,7 +2,10 @@
 #define ENTITY_H
 
 #include <SDL3/SDL.h>
+#include <math.h>
+#include "math.h"
 #include "sys/global.h"
+#include "collision.h"
 #include "textures.h"
 #include "rects.h"
 
@@ -40,7 +43,10 @@ typedef struct
 	i32 sprite_id;
 }Entity;
 
+SDL_FRect get_dir( f32 angle, i32 speed );
 u0 init_entity( Entity * e, i32 id, i32 type, i32 sprite_id, bool active, bool solid, bool object, i32 x, i32 y, i32 w, i32 h );
+u0 entity_collision( Entity * e, SDL_FRect* object );
+//u0 entity_colision( Entity * e, SDL_FRect object, i32 speed )
 u0 update_entity( Entity * e );
 u0 render_entity( SDL_Renderer * renderer, Entity * e, Textures * textures );
 
