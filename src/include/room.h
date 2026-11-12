@@ -4,9 +4,11 @@
 #include "sys/global.h"
 #include "animations.h"
 #include "particles.h"
+#include "entity.h"
 #include "colors.h"
 #include "lighting.h"
 #include "tools.h"
+#include "math.h"
 #include "app_info.h"
 #include "player.h"
 #include "tile.h"
@@ -17,6 +19,10 @@
 #define ROOM_WIDTH SCREEN_WIDTH / CELL_SIZE 
 
 #define ROOM_HEIGHT SCREEN_HEIGHT / CELL_SIZE 
+
+#define ROOM_ENTITY_LIMIT 150
+#define ROOM_ENEMY_LIMIT 20
+
 
 extern enum
 {
@@ -33,10 +39,14 @@ typedef struct
 	f64 x_offset, y_offset;
 	Doorway * doors[4];
 	Player * player;
+
 	Tile tiles[ROOM_WIDTH * ROOM_HEIGHT];
 	App_info * app_info;
 	Particles * particles;
 	FireLight torchs[4];
+
+	Entity entities[ROOM_ENTITY_LIMIT];
+	i32 entity_count;
 }Room;
 
 

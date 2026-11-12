@@ -51,6 +51,7 @@ u0 create_vector( SDL_FPoint * v, f32 x, f32 y )
 f32 get_angle( SDL_FPoint * v );
 f32 get_lenth( SDL_FPoint * v );
 
+
 u0 set_angle( SDL_FPoint * v, f32 angle )
 {
 	int lenth = get_lenth( v );
@@ -138,15 +139,17 @@ u0 div_by( SDL_FPoint * v0, f32 value )
 
 //Particles
 //u0 create_particle_ex( Particle * p, f32 x, f32 y, f32 speed, f32 dir, f32 gravity, i32 life_time, bool on )
-u0 create_particle_ex(Particle * p, f32 x, f32 y, f32 speed, f32 dir, f32 gravity, i32 life_time, bool on, bool tangible,  f32 brightness, u32 color )
+u0 create_particle_ex(Particle * p, f32 x, f32 y, f32 speed, f32 dir, f32 gravity, i32 life_time, bool on, bool solid,  f32 brightness, u32 color )
 {
 	create_vector( &p->position, x, y );	
 	create_vector( &p->velocity, 0, 0 );
+
 	set_lenth( &p->velocity, speed );
 	set_angle( &p->velocity, dir );
+	
 	create_vector( &p->gravity, 0 ,gravity );	
 	p->on = on;
-	p->tangible = tangible;
+	p->solid = solid;
 	p->angle = dir;
 	p->life_time = life_time;
 	p->accumulator = 0;

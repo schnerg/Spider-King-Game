@@ -7,8 +7,9 @@
 typedef struct
 {
 	i32 id;
+	bool solid;
 }Tile;
 
-u0 init_tile( Tile * tile, i32 id );
+u0 init_tile( Tile * tile, i32 id, bool solid );
 
 #endif

@@ -1,0 +1,47 @@
+#ifndef ENTITY_H
+#define ENTITY_H
+
+#include <SDL3/SDL.h>
+#include "sys/global.h"
+#include "textures.h"
+#include "rects.h"
+
+extern enum
+{
+	// enimies
+	PLAYER_ID = 0,
+	// items
+	BOMB_ID,
+}Entity_Type;
+
+extern enum
+{
+	DIR_UP,
+	DIR_DOWN,
+	DIR_LEFT,
+	DIR_RIGHT
+}Direction;
+
+
+typedef struct
+{
+	i32 id;
+	bool active;
+	i32 type;
+
+	SDL_FRect pos;
+	i32 facing;
+
+	SDL_FRect hitbox;
+	bool solid;
+	bool object;
+
+	i32 state;
+	i32 sprite_id;
+}Entity;
+
+u0 init_entity( Entity * e, i32 id, i32 type, i32 sprite_id, bool active, bool solid, bool object, i32 x, i32 y, i32 w, i32 h );
+u0 update_entity( Entity * e );
+u0 render_entity( SDL_Renderer * renderer, Entity * e, Textures * textures );
+
+#endif

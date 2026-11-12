@@ -20,7 +20,7 @@ f32 dist( f32 a, f32 b )
 }
 
 
-f32 find_angle_radians( const SDL_FPoint * a, const SDL_FPoint * b )
+f32 find_angle_degrees( const SDL_FRect * a, const SDL_FRect * b )
 {
 	f32 adj = dist( b->x, a->x ); 
 	f32 opo = dist( b->y, a->y ); 
@@ -29,7 +29,7 @@ f32 find_angle_radians( const SDL_FPoint * a, const SDL_FPoint * b )
 }
 
 
-f32 find_angle_degrees( const SDL_FPoint * a, const SDL_FPoint * b )
+f32 find_angle_radians( const SDL_FRect* a, const SDL_FRect* b )
 {
 	f32 adj = dist( b->x, a->x ); 
 	f32 opo = dist( b->y, a->y ); 

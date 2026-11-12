@@ -9,4 +9,7 @@
 	#define M_PI 3.14159265358979323846264338327950288
 #endif
 
+f32 find_angle_radians( const SDL_FRect* a, const SDL_FRect* b );
+f32 find_angle_degrees( const SDL_FRect * a, const SDL_FRect * b );
+
 #endif

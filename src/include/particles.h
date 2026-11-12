@@ -23,7 +23,7 @@ typedef struct
 	Lightsource lightsource;
 	i32 accumulator;
 	f32 angle;
-	bool tangible;
+	bool solid;
 	bool on;
 	i32 life_time;
 }Particle;
