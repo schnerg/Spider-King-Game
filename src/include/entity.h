@@ -11,8 +11,8 @@
 
 extern enum
 {
-	// enimies
 	PLAYER_ID = 0,
+	// enimies
 	// items
 	BOMB_ID,
 }Entity_Type;
@@ -34,6 +34,7 @@ typedef struct
 
 	SDL_FRect pos;
 	i32 facing;
+	bool flip;
 
 	SDL_FRect hitbox;
 	bool solid;
@@ -44,7 +45,8 @@ typedef struct
 }Entity;
 
 SDL_FRect get_dir( f32 angle, i32 speed );
-u0 init_entity( Entity * e, i32 id, i32 type, i32 sprite_id, bool active, bool solid, bool object, i32 x, i32 y, i32 w, i32 h );
+//u0 init_entity( Entity * e, i32 id, i32 type, i32 sprite_id, bool active, bool solid, bool object, i32 x, i32 y, i32 w, i32 h );
+Entity * init_entity( i32 id, i32 type, i32 sprite_id, bool active, bool solid, bool object, i32 x, i32 y, i32 w, i32 h );
 u0 entity_collision( Entity * e, SDL_FRect* object );
 //u0 entity_colision( Entity * e, SDL_FRect object, i32 speed )
 u0 update_entity( Entity * e );

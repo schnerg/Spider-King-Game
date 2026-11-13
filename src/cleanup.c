@@ -3,6 +3,8 @@
 
 u0 quit( State * state)
 {
+	free_dungeon( &state->dungeon );
+	free_player( &state->player );
 	SDL_DestroyWindow( state->window );
 	SDL_DestroyRenderer( state->renderer );
 	SDL_DestroyTexture( state->textures.sheet );

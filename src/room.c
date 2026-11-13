@@ -6,6 +6,9 @@ u0 free_room( Room * room )
 	for( i32 i = 0; i < 4; i++ )
 		if( NULL != room->doors[i] )
 			free( room->doors[i] );
+	for( i32 i = 1; i < ROOM_ENTITY_LIMIT; i++ )
+		if( NULL != room->entities[i] )
+			free( room->entities[i] );
 	free( room );
 	return;
 }
@@ -21,16 +24,17 @@ Room * generate_room( Player * player, u8 * layout, i32 index, i32 dungeon_width
 	room->x_offset = 0;
 	room->y_offset = 0;
 	i32 num_of_possible_rooms = dungeon_width * dungeon_height;
-	
 
 	//init_lightsource( &room->torchs[0], , ( ( ROOM_HEIGHT * CELL_SIZE ) / 2), 400 );
 	//init_lightsource( &room->torchs[1], ( ( ROOM_WIDTH * CELL_SIZE )  / 2), ( ( ROOM_HEIGHT * CELL_SIZE ) / 2), 400 );
 
 	//i32 num_of_enemies = rand_in_range( 1, ROOM_ENEMY_LIMIT );
 	for( i32 i = 0; i < ROOM_ENTITY_LIMIT; i++ )
-		room->entities[i].active = false;
-	room->entity_count = 0;
-	init_entity( &room->entities[room->entity_count], room->entity_count, BOMB_ID, SPIDER_EATER_F1, true, true, true, SCREEN_WIDTH /2 , SCREEN_HEIGHT/2, CELL_SIZE, CELL_SIZE );
+		room->entities[i] = NULL;
+	
+	room->entities[0] = player->base;
+	room->entity_count = 1;
+	room->entities[room->entity_count] = init_entity(  room->entity_count, BOMB_ID, SPIDER_EATER_F1, true, true, true, SCREEN_WIDTH /2 , SCREEN_HEIGHT/2, CELL_SIZE, CELL_SIZE );
 	room->entity_count++;
 
 	// check if needs doorway	
@@ -143,7 +147,7 @@ u0 render_room( Room * room, Textures * textures, SDL_Renderer * renderer )
 		set_src_rect( &textures->src, TORCH_F0 );
 		SDL_RenderTexture( renderer, textures->sprites, &textures->src, &dest );
 	}
-	render_entity( renderer, &room->entities[0], textures );
+	render_entity( renderer, room->entities[1], textures );
 	return;
 }
 
@@ -152,8 +156,9 @@ f64 diff( f64 i0, f64 i1 )
 	return i0 - i1;
 }
 
-u0 particles_collision( Room * room, i32 i, f32 angle )
+u0 particles_collision( Room * room, i32 i )
 {
+	f32 angle = room->particles->particles[i].angle;
 	if( angle > 0.0 )
 		angle += M_PI;
 	else
@@ -168,43 +173,58 @@ u0 particles_collision( Room * room, i32 i, f32 angle )
 	return;
 }
 
+
+
 u0 entity_room_collision( Room * room, i32 id )
 {
-	// if touching player
-	if( room->entities[id].object )
+	// if object
+	if( room->entities[id]->object )
 	{
-		// player
-		entity_collision( &room->entities[id], &room->player->hitbox );
+		entity_collision( room->entities[id], &room->player->base->hitbox );
 	}
 	
+	else
+	{
+
+	}
+
+
+	// all entities 
+	// if touching solid blocks
 	SDL_FRect dest;
 	for( i32 row = 0; row < ROOM_HEIGHT	; row++ )
 	{
 		for( i32 col = 0; col < ROOM_WIDTH; col++ )
 		{
 			init_rect( &dest, col * CELL_SIZE , row * CELL_SIZE, CELL_SIZE, CELL_SIZE );	
-			if( room->tiles[row * ROOM_WIDTH + col].solid && is_touching( &room->entities[id].pos, &dest ) )
-				entity_collision( &room->entities[id], &dest );
+			if( room->tiles[row * ROOM_WIDTH + col].solid && is_touching( &room->entities[id]->pos, &dest ) )
+				entity_collision( room->entities[id], &dest );
 		}
 	}
-
-	SDL_FRect velosity = {0,0,0,0};// for paricles;
-	for( i32 i = 0; i < PARTICLE_LIMIT; i++ )
+	// check agianst paricles
+	if( id > 0)
 	{
-		if( room->particles->particles[i].solid && room->entities[id].solid && is_particle_touching( &room->entities[id].pos, (i32)room->particles->particles[i].position.x, (i32)room->particles->particles[i].position.y ) )
-		{	
-			velosity = get_dir( room->particles->particles[i].angle, 1 );
-			add_rects( &room->entities[id].pos, &velosity );
-			particles_collision( room, i, room->particles->particles[i].angle );
+		SDL_FRect velosity = {0,0,0,0};// for paricles;
+		for( i32 i = 0; i < PARTICLE_LIMIT; i++ )
+		{
+			if( room->particles->particles[i].solid && room->entities[id]->solid && is_particle_touching( &room->entities[id]->pos, (i32)room->particles->particles[i].position.x, (i32)room->particles->particles[i].position.y ) )
+			{	
+				velosity = get_dir( room->particles->particles[i].angle, 1 );
+				add_rects( &room->entities[id]->pos, &velosity );
+				particles_collision( room, i );
+			}
 		}
 	}
 	return;
 }
 
 
+
 u0 room_collision( Room * room )
 {
 	SDL_FRect dest;
+	
+	// check particles against solid tiles;
 	for( i32 y = 0; y < ROOM_HEIGHT; y++  )
 	{
 		for( i32 x = 0; x < ROOM_WIDTH; x++ )
@@ -212,43 +232,17 @@ u0 room_collision( Room * room )
 			init_rect( &dest, x * CELL_SIZE , y * CELL_SIZE, CELL_SIZE+1, CELL_SIZE +1 );	
 			if( room->tiles[y * ROOM_WIDTH +x].solid )
 			{
+			//	particles_collision( Room * room, i32 i, f32 angle )
 				for( i32 i = 0; i < PARTICLE_LIMIT; i++ )
-				{
-						if( room->particles->particles[i].on && room->particles->particles[i].solid && is_particle_touching( &dest, (i32)room->particles->particles[i].position.x, (i32)room->particles->particles[i].position.y ) )
-						{
-							f32 angle = room->particles->particles[i].angle;
-							if( angle > 0.0 )
-								angle += M_PI;
-							else
-								angle -= M_PI;
-							room->particles->particles[i].on = false;//position.y -= diff( room->particles->particles[i].position.y, dest.y - dest.h )	;				
-							for( i32 count = 0; count < 10; count++ )
-							{
-								if( room->particles->index >= PARTICLE_LIMIT )
-									room->particles->index = 0;
-								create_particle_ex( &room->particles->particles[room->particles->index++], room->particles->particles[i].position.x , room->particles->particles[i].position.y, rand_in_range(3, 10), random_float( angle -1.5f, angle + 1.5f ), 0, rand_in_range( 3, 10 ), true, false, rand_in_range( 1, 15), rgba_to_hex( rand_in_range( 0, 255 ), rand_in_range(0,255), rand_in_range(0, 255), 255)  );
-							}	
-						}
-					}
-				}
-
-				init_rect( &dest, x * CELL_SIZE , y * CELL_SIZE, CELL_SIZE, CELL_SIZE );	
-				SDL_FRect p0, p1;
-				if( room->tiles[y * ROOM_WIDTH +x].solid && is_touching( &room->player->hitbox, &dest  ))
-				{
-					init_rect( &p0, room->player->hitbox.x + (room->player->hitbox.w /2), room->player->hitbox.y + ( room->player->hitbox.h / 2 ), 0, 0  );
-					init_rect( &p1, dest.x + (dest.w / 2 ), dest.y + (dest.h/ 2), 0, 0  );
-					f32 angle = find_angle_radians( &p1, &p0 );
-					dest = get_dir( angle, 1 );
-					add_rects( &room->player->pos, &dest );
-				}
+					if( room->particles->particles[i].on && room->particles->particles[i].solid && is_particle_touching( &dest, (i32)room->particles->particles[i].position.x, (i32)room->particles->particles[i].position.y ) )
+							particles_collision( room, i );
 			}
 		}
-
+	}
+	// entity collision stuff
 	for( i32 i = 0; i < room->entity_count; i++ )
-		if( room->entities[i].active )
+		if( room->entities[i]->active )
 			entity_room_collision( room, i );
-
 	return;
 }
 
@@ -268,24 +262,24 @@ u0 update_room( Animation * animation, i32 * next_room,  i32 * dir, Room * room,
 	for( i32 i = 0; i < 4; i++ )
 	{
 		if( NULL != room->doors[i] )
-			if( is_touching( &room->player->pos, &room->doors[i]->pos ) )
+			if( is_touching( &room->player->base->pos, &room->doors[i]->pos ) )
 			{
 				start_animation( animation, true, 1000 / ROOM_TRANSITION_FRAMES );
 				*next_room = room->doors[i]->room_index;
 				*dir = i;
 				if( i == DOOR_UP )
-					init_rect( &room->player->pos, room->player->pos.x, ( ( ( ROOM_HEIGHT * CELL_SIZE ) - CELL_SIZE ) - CELL_SIZE) -10, CELL_SIZE, CELL_SIZE );
+					init_rect( &room->player->base->pos, room->player->base->pos.x, ( ( ( ROOM_HEIGHT * CELL_SIZE ) - CELL_SIZE ) - CELL_SIZE) -10, CELL_SIZE, CELL_SIZE );
 				if( i == DOOR_DOWN )
-					init_rect( &room->player->pos, room->player->pos.x, CELL_SIZE + 1, CELL_SIZE, CELL_SIZE );
+					init_rect( &room->player->base->pos, room->player->base->pos.x, CELL_SIZE + 1, CELL_SIZE, CELL_SIZE );
 				if( i == DOOR_LEFT )
-					init_rect( &room->player->pos,(( ( ROOM_WIDTH * CELL_SIZE) - CELL_SIZE )- CELL_SIZE) -10, room->player->pos.y, CELL_SIZE, CELL_SIZE );
+					init_rect( &room->player->base->pos,(( ( ROOM_WIDTH * CELL_SIZE) - CELL_SIZE )- CELL_SIZE) -10, room->player->base->pos.y, CELL_SIZE, CELL_SIZE );
 				if( i == DOOR_RIGHT )
-					init_rect( &room->player->pos, CELL_SIZE + 1, room->player->pos.y, CELL_SIZE, CELL_SIZE );
+					init_rect( &room->player->base->pos, CELL_SIZE + 1, room->player->base->pos.y, CELL_SIZE, CELL_SIZE );
 				break;
 			}
 	}
-	for( i32 i = 0; i < room->entity_count; i++ )
-		update_entity( &room->entities[i] );
+	for( i32 i = 1; i < room->entity_count; i++ )
+		update_entity( room->entities[i] );
 	room_collision( room );
 	update_player( room->player, room->app_info );
 	return;

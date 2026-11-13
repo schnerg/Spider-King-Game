@@ -47,6 +47,8 @@ typedef struct
 	Room * next_room;
 }Dungeon;
 
+u0 free_dungeon( Dungeon * dungeon );
+
 u0 render_dungeon( Dungeon * dungeon, Textures * textures, SDL_Renderer * renderer );
 //u0 init_dungeon( Dungeon * dungeon );
 //u0 update_dungeon( Dungeon * dungeon );

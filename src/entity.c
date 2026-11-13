@@ -28,8 +28,9 @@ u0 push_entity_dir( Entity * e, f32 angle, i32 speed )
 }
 
 
-u0 init_entity( Entity * e, i32 id, i32 type, i32 sprite_id, bool active, bool solid, bool object, i32 x, i32 y, i32 w, i32 h )
+Entity * init_entity( i32 id, i32 type, i32 sprite_id, bool active, bool solid, bool object, i32 x, i32 y, i32 w, i32 h )
 {
+	Entity * e = calloc( 1, sizeof( Entity ) );
 	e->id = id;
 	e->type = type;
 	e->sprite_id = sprite_id;
@@ -39,7 +40,7 @@ u0 init_entity( Entity * e, i32 id, i32 type, i32 sprite_id, bool active, bool s
 	init_rect( &e->pos, x, y, w, h );
 	init_rect( &e->hitbox, e->pos.x + e->pos.w / 4, e->pos.y + e->pos.h / 4, e->pos.w - e->pos.w /3, e->pos.h - e->pos.h /3 );
 	e->state = 0;
-	return;
+	return e;
 }
 
 

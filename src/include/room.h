@@ -45,7 +45,7 @@ typedef struct
 	Particles * particles;
 	FireLight torchs[4];
 
-	Entity entities[ROOM_ENTITY_LIMIT];
+	Entity * entities[ROOM_ENTITY_LIMIT];
 	i32 entity_count;
 }Room;
 

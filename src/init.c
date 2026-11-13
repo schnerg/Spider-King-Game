@@ -33,6 +33,7 @@ u0 init( State * state )
 	
 	init_dungeon( &state->dungeon, &state->player, &state->app_info , &state->particles);
 	init_player( &state->player, SCREEN_WIDTH / 2 - 25, SCREEN_HEIGHT / 2 - 25, 32, 32 );
+
  	init_textures( &state->textures, state->renderer );
 	init_particles( &state->particles );
  	setup_dungeon( &state->dungeon );

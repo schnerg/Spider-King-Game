@@ -2,6 +2,15 @@
 
 bool generate_dungeon_layout( Dungeon * dungeon );
 
+u0 free_dungeon( Dungeon * dungeon )
+{
+	for( i32 i = 0; i < NUM_OF_POSSIBLE_ROOMS; i++ )
+	{
+		if( dungeon->rooms[i] != NULL )
+			free_room( dungeon->rooms[i] );
+	}
+}
+
 u0 init_dungeon( Dungeon * dungeon, Player * player, App_info * app_info, Particles * particles )
 {
 	for( i32 i = 0; i < NUM_OF_POSSIBLE_ROOMS; i++ )
@@ -101,8 +110,11 @@ u0 setup_dungeon( Dungeon * dungeon )
 	while( !done )
 	{
 		for( i32 i = 0; i < NUM_OF_POSSIBLE_ROOMS; i++ )
+		{
 			if( dungeon->rooms[i] != NULL )
 				free_room( dungeon->rooms[i] );
+			dungeon->rooms[i] = NULL;
+		}
 		for( i32 i = 0; i < NUM_OF_POSSIBLE_ROOMS; i++ )
 			dungeon->layout[i] = 0;
 		for( i32 i = 0; i < dungeon->queue.count; i++ )
