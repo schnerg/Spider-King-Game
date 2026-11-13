@@ -152,10 +152,6 @@ u0 render_room( Room * room, Textures * textures, SDL_Renderer * renderer, bool 
 	return;
 }
 
-f64 diff( f64 i0, f64 i1 )
-{
-	return i0 - i1;
-}
 
 u0 particles_collision( Room * room, i32 i )
 {
@@ -188,7 +184,7 @@ u0 entity_room_collision( Room * room, i32 id )
 	
 	else
 	{
-
+	
 	}
 	// all entities 
 	// if touching solid blocks

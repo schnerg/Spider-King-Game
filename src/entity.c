@@ -1,5 +1,6 @@
 #include "include/entity.h"
-#define GRAVITY 9.81
+//#define GRAVITY 9.81
+
 
 u0 push_entity_dir( Entity * e, f32 angle, f32 speed )
 {
