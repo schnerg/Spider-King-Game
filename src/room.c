@@ -34,7 +34,7 @@ Room * generate_room( Player * player, u8 * layout, i32 index, i32 dungeon_width
 	
 	room->entities[0] = player->base;
 	room->entity_count = 1;
-	room->entities[room->entity_count] = init_entity(  room->entity_count, BOMB_ID, SPIDER_EATER_F1, true, true, true, SCREEN_WIDTH /2 , SCREEN_HEIGHT/2, CELL_SIZE, CELL_SIZE, 0.01, 500 );
+	room->entities[room->entity_count] = init_entity(  room->entity_count, BOMB_ID, BOMB_F0, true, true, true, SCREEN_WIDTH /2 , SCREEN_HEIGHT/2, CELL_SIZE, CELL_SIZE, 0.01, 500 );
 	room->entity_count++;
 
 	// check if needs doorway	
@@ -145,6 +145,9 @@ u0 render_room( Room * room, Textures * textures, SDL_Renderer * renderer, bool 
 	{
 		init_rect( &dest, room->torchs[i].source.x - (CELL_SIZE / 2 ) + room->x_offset, room->torchs[i].source.y - ( CELL_SIZE / 2 )+ room->y_offset, CELL_SIZE, CELL_SIZE );
 		set_src_rect( &textures->src, TORCH_F0 );
+		if( i > 1 )
+		SDL_RenderTextureRotated( renderer, textures->sprites, &textures->src, &dest, 180, &center, false );
+		else
 		SDL_RenderTexture( renderer, textures->sprites, &textures->src, &dest );
 	}
 	if( !transitioning )

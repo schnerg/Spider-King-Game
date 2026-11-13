@@ -13,11 +13,20 @@
 
 typedef struct
 {
+	f32 x, y;
+}Mouse;
+
+
+typedef struct
+{
+	Mouse mouse;
 	SDL_Renderer * renderer;
 	u8 * layout;
 	bool paused;
+	bool checking_inventory;
 	SDL_Texture * pause;
 	SDL_Texture * hud;
+	SDL_Texture * inventory;
 }UI;
 
 

@@ -30,7 +30,7 @@ u0 init( State * state )
 	state->renderer = SDL_CreateGPURenderer( NULL, state->window );
 	//state->renderer = SDL_CreateRenderer( state->window, NULL );
 	SDL_SetRenderLogicalPresentation( state->renderer, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX );
-	
+	SDL_HideCursor();	
 	init_dungeon( &state->dungeon, &state->player, &state->app_info , &state->particles);
 	init_player( &state->player, SCREEN_WIDTH / 2 - 25, SCREEN_HEIGHT / 2 - 25, 32, 32 );
 
@@ -42,6 +42,7 @@ u0 init( State * state )
 	
 	init_ttf( &state->fonts );
 	init_text( &state->message, "paused", WHITE, state->fonts.paragraph, state->renderer );
+ 	init_inventory( &state->inventory );
 	//render_message( &state->text );
 	return;
 }

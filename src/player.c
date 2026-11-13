@@ -10,6 +10,7 @@ u0 free_player( Player * player )
 u0 init_player( Player * player, i32 x, i32 y, i32 w, i32 h )
 {
 	player->base = init_entity( 0, PLAYER_ID, SPIDER_MAGE_F0, true, true, false, x, y, w, h, 1, 800 );
+	player->health = 3;
 	player->speed = 1200;
 	player->can_fire = true;
 	player->fire_speed = 5;// persecond

@@ -42,6 +42,9 @@ typedef struct
 	i32 facing;
 	bool flip;
 
+	i32 health;
+
+
 	SDL_FRect hitbox;
 	bool solid;
 	bool object;

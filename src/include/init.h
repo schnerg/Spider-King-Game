@@ -6,6 +6,7 @@
 #include "state.h"
 #include "app_info.h"
 #include "text.h"
+#include "inventory.h"
 #include "dungeon.h"
 #include "textures.h"
 

@@ -34,7 +34,7 @@ u0 update_dungeon( Dungeon * dungeon, LightMap * lightmap, SDL_Renderer * render
 		
 		if( dungeon->transition.frame_count == 0 )
 		{
-			dungeon->transition.start_val = ( dungeon->transition_dir < 2 )? ( ROOM_HEIGHT 	* CELL_SIZE ) - CELL_SIZE: ( ROOM_WIDTH * CELL_SIZE ) - CELL_SIZE; 
+			dungeon->transition.start_val = ( dungeon->transition_dir < 2 )? ( ROOM_HEIGHT 	* CELL_SIZE ): ( ROOM_WIDTH * CELL_SIZE ); 
 			dungeon->transition.start_val = ( dungeon->transition_dir % 2 == 0 )? -dungeon->transition.start_val : dungeon->transition.start_val;
 			dungeon->transition.end_val = 0;// ( dungeon->transition_dir % 2 == 0 )? -init_offset : init_offset;
 			dungeon->transition.current_val = dungeon->transition.start_val;

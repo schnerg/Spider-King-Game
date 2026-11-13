@@ -17,6 +17,7 @@ extern enum
 typedef struct
 {
 	Entity * base;
+	i32 health;
 	f64 fire_speed;
 	bool can_fire;
 	f64 speed;

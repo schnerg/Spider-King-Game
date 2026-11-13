@@ -6,14 +6,17 @@ u0 init_ui( UI * ui, u8 * layout, SDL_Renderer * renderer )
 	ui->renderer = renderer;
 	ui->layout = layout;
 	ui->paused = false;
+	ui->checking_inventory = false;
 	ui->pause = SDL_CreateTexture( renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, SCREEN_WIDTH, SCREEN_HEIGHT );
 	ui->hud = SDL_CreateTexture( renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, SCREEN_WIDTH, SCREEN_HEIGHT );
+	ui->inventory = SDL_CreateTexture( renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, SCREEN_WIDTH, SCREEN_HEIGHT );
 	return;
 }
 
 
 u0 free_ui( UI * ui )
 {
+	SDL_DestroyTexture( ui->inventory );
 	SDL_DestroyTexture( ui->hud );
 	SDL_DestroyTexture( ui->pause );
 	return;
@@ -29,7 +32,6 @@ u0 render_map( UI * ui, i32 current_room, i32 x, i32 y )
 		for( i32 col = 0; col < DUNGEON_WIDTH; col++)
 		{
 			init_rect( &dest, x + col * ( CELL_SIZE / DUNGEON_WIDTH ), y + row * ( CELL_SIZE / DUNGEON_HEIGHT ) , CELL_SIZE / DUNGEON_WIDTH, CELL_SIZE/ DUNGEON_HEIGHT );
-				
 			if( row * DUNGEON_WIDTH + col == current_room )
 				SDL_SetRenderDrawColorHex( ui->renderer, RED );
 			else if( ui->layout[row * DUNGEON_WIDTH + col] == 0 )

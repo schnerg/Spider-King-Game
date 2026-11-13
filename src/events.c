@@ -21,7 +21,11 @@ u0 events( State * state )
 				{
 					case SDLK_ESCAPE:
 					{
-						state->ui.paused = ( state->ui.paused == false )?true:false;
+						state->ui.paused =( state->ui.checking_inventory )?false: ( state->ui.paused )? false : true;
+					}break;
+					case SDLK_I:
+					{
+						state->ui.checking_inventory = ( state->ui.paused )? false: ( state->ui.checking_inventory )? false: true;
 					}break;
 				}
 			}break;
