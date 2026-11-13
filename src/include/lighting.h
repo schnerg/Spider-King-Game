@@ -11,7 +11,7 @@
 
 
 #define TORCH_BRIGHTNESS 300
-#define TORCH_UPDATE_SPEED 10
+#define TORCH_UPDATE_SPEED 60
 
 
 typedef struct
@@ -35,7 +35,7 @@ typedef struct
 	f32 r, g, b;
 	f32 target_r, target_g, target_b, target_brightness;
 	f32 speed;
-	i32 update_speed;
+	f32 update_speed;
 	f32 timer;
 }FireLight;
 
@@ -56,6 +56,6 @@ u0 render_light_map( LightMap * lightmap, SDL_Renderer * renderer );
 
 u0 render_firelight( LightMap * lightmap, FireLight * firelight, SDL_Renderer * renderer );
 u0 upate_firelight( FireLight * firelight, f32 delta_time );
-u0 init_firelight( FireLight * firelight, i32 x, i32 y, u32 color, f32 change_speed, i32 update_speed  );
+u0 init_firelight( FireLight * firelight, i32 x, i32 y, u32 color, f32 change_speed, f32 update_speed  );
 
 #endif

@@ -1,7 +1,7 @@
 #include "include/events.h"
 
 #define PROJECTILE_SPEED 10
-#define PROJECTILE_LIFE_TIME 100
+#define PROJECTILE_LIFE_TIME 600
 #define PROJECTILE_BRIGHTNESS 50
 
 u0 events( State * state )
@@ -42,13 +42,13 @@ u0 events( State * state )
 			if( state->particles.index >= PARTICLE_LIMIT )
 				state->particles.index = 0;
 			if( keys[SDL_SCANCODE_UP] )
-				create_particle_ex( &state->particles.particles[state->particles.index++], state->player.base->pos.x + state->player.base->pos.w / 2, state->player.base->pos.y + state->player.base->pos.h, PROJECTILE_SPEED, PARTICLE_DIR_UP, 0, PROJECTILE_LIFE_TIME, true, true, PROJECTILE_BRIGHTNESS, rgba_to_hex( rand_in_range( 0, 255 ), rand_in_range(0,255), rand_in_range(0, 255), 255) );
+				create_particle_ex( &state->particles.particles[state->particles.index++], state->player.base->pos.x + state->player.base->pos.w / 2, state->player.base->pos.y + state->player.base->pos.h, PROJECTILE_SPEED, PARTICLE_DIR_UP, PARTICLE_MASS, 0, PROJECTILE_LIFE_TIME, true, true, PROJECTILE_BRIGHTNESS, rgba_to_hex( rand_in_range( 0, 255 ), rand_in_range(0,255), rand_in_range(0, 255), 255) );
 			else if( keys[SDL_SCANCODE_DOWN] )
-				create_particle_ex( &state->particles.particles[state->particles.index++], state->player.base->pos.x + state->player.base->pos.w / 2, state->player.base->pos.y + state->player.base->pos.h, PROJECTILE_SPEED, PARTICLE_DIR_DOWN, 0, PROJECTILE_LIFE_TIME, true, true, PROJECTILE_BRIGHTNESS, rgba_to_hex( rand_in_range( 0, 255 ), rand_in_range(0,255), rand_in_range(0, 255), 255) );
+				create_particle_ex( &state->particles.particles[state->particles.index++], state->player.base->pos.x + state->player.base->pos.w / 2, state->player.base->pos.y + state->player.base->pos.h, PROJECTILE_SPEED, PARTICLE_DIR_DOWN,PARTICLE_MASS,  0, PROJECTILE_LIFE_TIME, true, true, PROJECTILE_BRIGHTNESS, rgba_to_hex( rand_in_range( 0, 255 ), rand_in_range(0,255), rand_in_range(0, 255), 255) );
 			else if( keys[SDL_SCANCODE_LEFT] )
-				create_particle_ex( &state->particles.particles[state->particles.index++], state->player.base->pos.x + state->player.base->pos.w / 2, state->player.base->pos.y + state->player.base->pos.h, PROJECTILE_SPEED, PARTICLE_DIR_LEFT, 0, PROJECTILE_LIFE_TIME, true, true, PROJECTILE_BRIGHTNESS,  rgba_to_hex( rand_in_range( 0, 255 ), rand_in_range(0,255), rand_in_range(0, 255), 255));
+				create_particle_ex( &state->particles.particles[state->particles.index++], state->player.base->pos.x + state->player.base->pos.w / 2, state->player.base->pos.y + state->player.base->pos.h, PROJECTILE_SPEED, PARTICLE_DIR_LEFT,PARTICLE_MASS,  0, PROJECTILE_LIFE_TIME, true, true, PROJECTILE_BRIGHTNESS,  rgba_to_hex( rand_in_range( 0, 255 ), rand_in_range(0,255), rand_in_range(0, 255), 255));
 			else if( keys[SDL_SCANCODE_RIGHT] )
-				create_particle_ex( &state->particles.particles[state->particles.index++], state->player.base->pos.x + state->player.base->pos.w / 2, state->player.base->pos.y + state->player.base->pos.h, PROJECTILE_SPEED, PARTICLE_DIR_RIGHT, 0, PROJECTILE_LIFE_TIME, true, true, PROJECTILE_BRIGHTNESS,  rgba_to_hex( rand_in_range( 0, 255 ), rand_in_range(0,255), rand_in_range(0, 255), 255));
+				create_particle_ex( &state->particles.particles[state->particles.index++], state->player.base->pos.x + state->player.base->pos.w / 2, state->player.base->pos.y + state->player.base->pos.h, PROJECTILE_SPEED, PARTICLE_DIR_RIGHT,PARTICLE_MASS,  0, PROJECTILE_LIFE_TIME, true, true, PROJECTILE_BRIGHTNESS,  rgba_to_hex( rand_in_range( 0, 255 ), rand_in_range(0,255), rand_in_range(0, 255), 255));
 		}
 	}
 	return;

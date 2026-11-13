@@ -51,12 +51,13 @@ u0 init_lightsource( Lightsource * lightsource, i32 x, i32 y, i32 brightness, u3
 	return;
 }
 
-u0 init_firelight( FireLight * firelight, i32 x, i32 y, u32 color, f32 change_speed, i32 update_speed  )
+u0 init_firelight( FireLight * firelight, i32 x, i32 y, u32 color, f32 change_speed, f32 update_speed  )
 {
 	init_lightsource( &firelight->source, x, y, 230, color );
 	firelight->speed = change_speed;
-	firelight->update_speed = update_speed;
-	firelight->timer = 1000 / update_speed;
+	firelight->timer = 0;//1000 / update_speed;
+	firelight->update_speed = 1 / update_speed;
+
 	firelight->r = 240;
 	firelight->g = 120;
 	firelight->b = 10;
@@ -69,10 +70,10 @@ u0 init_firelight( FireLight * firelight, i32 x, i32 y, u32 color, f32 change_sp
 
 u0 upate_firelight( FireLight * firelight, f32 delta_time )
 {
-	firelight->timer -= delta_time;
-	if( firelight->timer <= 0 )
+	firelight->timer += delta_time;
+	
+	if( firelight->timer > firelight->update_speed )
 	{
-		firelight->timer = 1000 / TORCH_UPDATE_SPEED;
 		if( rand() % 100 < 25 )// 25 % chance of changing colors
 		{
 			f32 heat = random_float( 0.0, 1.0f );
@@ -81,13 +82,13 @@ u0 upate_firelight( FireLight * firelight, f32 delta_time )
 			firelight->target_g = 40.f + ( heat * 150.0f); 
 			firelight->target_b = ( heat > 0.75f )?  ( heat * 45.0f ): 0.0f;
 			firelight->target_brightness = 240.0f + ( heat * 40.0f) ;
-			firelight->speed = random_float( 0.10f, 0.25f);
+			firelight->speed = random_float( 0.016f, 0.033f);
 		}
-
 		firelight->r += ( firelight->target_r - firelight->r ) * firelight->speed;
 		firelight->g += ( firelight->target_g - firelight->g ) * firelight->speed;
 		firelight->b += ( firelight->target_b - firelight->b ) * firelight->speed;
 		firelight->source.brightness += ( firelight->target_brightness - firelight->source.brightness ) * firelight->speed;
+		firelight->timer -= firelight->update_speed;
 	}
 	return;
 }

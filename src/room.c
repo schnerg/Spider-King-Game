@@ -34,7 +34,7 @@ Room * generate_room( Player * player, u8 * layout, i32 index, i32 dungeon_width
 	
 	room->entities[0] = player->base;
 	room->entity_count = 1;
-	room->entities[room->entity_count] = init_entity(  room->entity_count, BOMB_ID, SPIDER_EATER_F1, true, true, true, SCREEN_WIDTH /2 , SCREEN_HEIGHT/2, CELL_SIZE, CELL_SIZE );
+	room->entities[room->entity_count] = init_entity(  room->entity_count, BOMB_ID, SPIDER_EATER_F1, true, true, true, SCREEN_WIDTH /2 , SCREEN_HEIGHT/2, CELL_SIZE, CELL_SIZE, 0.01, 500 );
 	room->entity_count++;
 
 	// check if needs doorway	
@@ -63,13 +63,13 @@ Room * generate_room( Player * player, u8 * layout, i32 index, i32 dungeon_width
 		for( i32 x = 0; x < ROOM_WIDTH; x++ )
 		{
 			if( x == (ROOM_WIDTH / 4 ) && y == 0 )
-				init_firelight( &room->torchs[0], ( x * CELL_SIZE ) + (CELL_SIZE / 2),( y * CELL_SIZE) + (CELL_SIZE / 2), FIRE_YELLOW_ORANGE, 0.2f, TORCH_UPDATE_SPEED );
+				init_firelight( &room->torchs[0], ( x * CELL_SIZE ) + (CELL_SIZE / 2),( y * CELL_SIZE) + (CELL_SIZE / 2), FIRE_YELLOW_ORANGE, 0.002, TORCH_UPDATE_SPEED );
 			if( x == (ROOM_WIDTH / 4 ) && y == ROOM_HEIGHT - 1  )
-				init_firelight( &room->torchs[2], ( x * CELL_SIZE ) + (CELL_SIZE / 2),( y * CELL_SIZE) + (CELL_SIZE / 2), FIRE_YELLOW_ORANGE, 0.2f, TORCH_UPDATE_SPEED );
+				init_firelight( &room->torchs[2], ( x * CELL_SIZE ) + (CELL_SIZE / 2),( y * CELL_SIZE) + (CELL_SIZE / 2), FIRE_YELLOW_ORANGE, 0.002, TORCH_UPDATE_SPEED );
 			if( x == (ROOM_WIDTH / 4 ) * 3 - 1 && y == 0 )
-				init_firelight( &room->torchs[1], ( x * CELL_SIZE ) + (CELL_SIZE / 2 ),( y * CELL_SIZE) + (CELL_SIZE / 2), FIRE_YELLOW_ORANGE, 0.2f, TORCH_UPDATE_SPEED );
+				init_firelight( &room->torchs[1], ( x * CELL_SIZE ) + (CELL_SIZE / 2 ),( y * CELL_SIZE) + (CELL_SIZE / 2), FIRE_YELLOW_ORANGE, 0.002, TORCH_UPDATE_SPEED );
 			if( x == (ROOM_WIDTH / 4 ) * 3 - 1 && y == ROOM_HEIGHT - 1  )
-				init_firelight( &room->torchs[3], ( x * CELL_SIZE ) + (CELL_SIZE / 2 ),( y * CELL_SIZE) + (CELL_SIZE / 2), FIRE_YELLOW_ORANGE, 0.2f, TORCH_UPDATE_SPEED );
+				init_firelight( &room->torchs[3], ( x * CELL_SIZE ) + (CELL_SIZE / 2 ),( y * CELL_SIZE) + (CELL_SIZE / 2), FIRE_YELLOW_ORANGE, 0.002f, TORCH_UPDATE_SPEED );
 		}
 	}
 
@@ -107,7 +107,7 @@ Room * generate_room( Player * player, u8 * layout, i32 index, i32 dungeon_width
 }
 
 
-u0 render_room( Room * room, Textures * textures, SDL_Renderer * renderer )
+u0 render_room( Room * room, Textures * textures, SDL_Renderer * renderer, bool transitioning )
 {
 	SDL_SetRenderDrawColor( renderer, 0, 0, 0, 255 );
 	SDL_FRect dest = { 0, 0, CELL_SIZE, CELL_SIZE };
@@ -147,7 +147,8 @@ u0 render_room( Room * room, Textures * textures, SDL_Renderer * renderer )
 		set_src_rect( &textures->src, TORCH_F0 );
 		SDL_RenderTexture( renderer, textures->sprites, &textures->src, &dest );
 	}
-	render_entity( renderer, room->entities[1], textures );
+	if( !transitioning )
+		render_entity( renderer, room->entities[1], textures );
 	return;
 }
 
@@ -168,7 +169,7 @@ u0 particles_collision( Room * room, i32 i )
 	{
 		if( room->particles->index >= PARTICLE_LIMIT )
 			room->particles->index = 0;
-		create_particle_ex( &room->particles->particles[room->particles->index++], room->particles->particles[i].position.x , room->particles->particles[i].position.y, rand_in_range(3, 10), random_float( angle -1.5f, angle + 1.5f ), 0, rand_in_range( 3, 10 ), true, false, rand_in_range( 1, 15), rgba_to_hex( rand_in_range( 0, 255 ), rand_in_range(0,255), rand_in_range(0, 255), 255)  );
+		create_particle_ex( &room->particles->particles[room->particles->index++], room->particles->particles[i].position.x , room->particles->particles[i].position.y, rand_in_range(3, 10), random_float( angle -1.5f, angle + 1.5f ), 0, 0, rand_in_range( 50, 100 ), true, false, rand_in_range( 1, 15), rgba_to_hex( rand_in_range( 0, 255 ), rand_in_range(0,255), rand_in_range(0, 255), 255)  );
 	}
 	return;
 }
@@ -180,15 +181,15 @@ u0 entity_room_collision( Room * room, i32 id )
 	// if object
 	if( room->entities[id]->object )
 	{
-		entity_collision( room->entities[id], &room->player->base->hitbox );
+		if( is_touching(&room->entities[id]->pos, &room->player->base->pos))
+			entity_transpher_momentum( room->entities[id], room->player->base, 0.08, 1.0f);
+		//entity_collision( room->entities[id], &room->player->base->hitbox );
 	}
 	
 	else
 	{
 
 	}
-
-
 	// all entities 
 	// if touching solid blocks
 	SDL_FRect dest;
@@ -197,20 +198,26 @@ u0 entity_room_collision( Room * room, i32 id )
 		for( i32 col = 0; col < ROOM_WIDTH; col++ )
 		{
 			init_rect( &dest, col * CELL_SIZE , row * CELL_SIZE, CELL_SIZE, CELL_SIZE );	
-			if( room->tiles[row * ROOM_WIDTH + col].solid && is_touching( &room->entities[id]->pos, &dest ) )
+			if( room->tiles[row * ROOM_WIDTH + col].solid)// && is_touching( &room->entities[id]->pos, &dest ) )
 				entity_collision( room->entities[id], &dest );
 		}
 	}
 	// check agianst paricles
 	if( id > 0)
 	{
-		SDL_FRect velosity = {0,0,0,0};// for paricles;
 		for( i32 i = 0; i < PARTICLE_LIMIT; i++ )
 		{
-			if( room->particles->particles[i].solid && room->entities[id]->solid && is_particle_touching( &room->entities[id]->pos, (i32)room->particles->particles[i].position.x, (i32)room->particles->particles[i].position.y ) )
+			if( room->particles->particles[i].solid && room->entities[id]->solid && is_particle_touching( &room->entities[id]->hitbox, (i32)room->particles->particles[i].position.x, (i32)room->particles->particles[i].position.y ) )
 			{	
-				velosity = get_dir( room->particles->particles[i].angle, 1 );
-				add_rects( &room->entities[id]->pos, &velosity );
+				Entity temp;
+				temp.hitbox.x = room->particles->particles[i].position.x;
+				temp.hitbox.y = room->particles->particles[i].position.y;
+				temp.hitbox.w = 2; 
+				temp.hitbox.h = 2; 
+				temp.velocity.x = room->particles->particles[i].momentum.x;
+				temp.velocity.y = room->particles->particles[i].momentum.y;
+				temp.mass = 50;
+				entity_transpher_momentum( room->entities[id], &temp, 1.0, 100);
 				particles_collision( room, i );
 			}
 		}
@@ -257,16 +264,17 @@ u0 update_room( Animation * animation, i32 * next_room,  i32 * dir, Room * room,
 		upate_firelight( &room->torchs[i], room->app_info->delta_time );
 		render_firelight( lightmap, &room->torchs[i], renderer );
 	}
-	
-
 	for( i32 i = 0; i < 4; i++ )
 	{
 		if( NULL != room->doors[i] )
 			if( is_touching( &room->player->base->pos, &room->doors[i]->pos ) )
 			{
-				start_animation( animation, true, 1000 / ROOM_TRANSITION_FRAMES );
+				start_animation( animation, true, 1 );
 				*next_room = room->doors[i]->room_index;
 				*dir = i;
+				SDL_FRect stop = { 0, 0, 0, 0};
+				room->player->base->velocity = stop;
+				room->player->base->momentum = stop;
 				if( i == DOOR_UP )
 					init_rect( &room->player->base->pos, room->player->base->pos.x, ( ( ( ROOM_HEIGHT * CELL_SIZE ) - CELL_SIZE ) - CELL_SIZE) -10, CELL_SIZE, CELL_SIZE );
 				if( i == DOOR_DOWN )
@@ -278,8 +286,8 @@ u0 update_room( Animation * animation, i32 * next_room,  i32 * dir, Room * room,
 				break;
 			}
 	}
-	for( i32 i = 1; i < room->entity_count; i++ )
-		update_entity( room->entities[i] );
+	for( i32 i = 0; i < room->entity_count; i++ )
+		update_entity( room->entities[i], room->app_info->delta_time );
 	room_collision( room );
 	update_player( room->player, room->app_info );
 	return;

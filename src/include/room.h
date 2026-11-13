@@ -50,7 +50,8 @@ typedef struct
 }Room;
 
 
-u0 render_room( Room * room, Textures * textures, SDL_Renderer * renderer );
+//u0 render_room( Room * room, Textures * textures, SDL_Renderer * renderer );
+u0 render_room( Room * room, Textures * textures, SDL_Renderer * renderer, bool transitioning );
 u0 free_room( Room * room );
 //Room * generate_room( i8 * layout, i32 index, i32 dungeon_width, i32 dungeon_height );
 //Room * generate_room( Player * player, i8 * layout, i32 index, i32 dungeon_width, i32 dungeon_height );

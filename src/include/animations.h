@@ -7,9 +7,12 @@
 
 typedef struct
 {
-	i32 ms_per_frame;
+	f32 ms_per_frame;
 	f64 accumulator;
 	i32 frame_count;
+	f32 start_val;
+	f32 end_val;
+	f32 current_val;
 	bool animating;
 }Animation;
 
