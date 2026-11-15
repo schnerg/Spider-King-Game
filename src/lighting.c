@@ -1,6 +1,5 @@
 #include "include/lighting.h"
 
-
 u0 rgba_colors_shifter( u8 *r, u8 *g, u8 *b, i32 speed )
 {
 	i32 temp_r = *r;
@@ -29,70 +28,43 @@ u0 rgba_colors_shifter( u8 *r, u8 *g, u8 *b, i32 speed )
 }
 
 
-
-
-//u0 init_lightsource( Lightsource * lightsource, i32 x, i32 y, i32 brightness )
-//u0 render_light_rgb( LightMap * lightmap, Lightsource * lightsource, SDL_Renderer * renderer, u8 r, u8 g, u8 b );
-
-
-u0 change_lightsource_color( Lightsource * lightsource, u32 color )
+u0 upate_firelight( Entity_manager * em, Int_list * room_entities, f32 delta_time )
 {
-	lightsource->color = color;
-	return;
-}
-
-
-u0 init_lightsource( Lightsource * lightsource, i32 x, i32 y, i32 brightness, u32 color )
-{
-	lightsource->x = x;
-	lightsource->y = y;
-	lightsource->brightness = brightness;
-	lightsource->color = color;
-	return;
-}
-
-u0 init_firelight( FireLight * firelight, i32 x, i32 y, u32 color, f32 change_speed, f32 update_speed  )
-{
-	init_lightsource( &firelight->source, x, y, 230, color );
-	firelight->speed = change_speed;
-	firelight->timer = 0;//1000 / update_speed;
-	firelight->update_speed = 1 / update_speed;
-
-	firelight->r = 240;
-	firelight->g = 120;
-	firelight->b = 10;
-	firelight->target_r = firelight->r;
-	firelight->target_g = firelight->g;
-	firelight->target_b = firelight->b;
-	firelight->target_brightness = 230;
-	return;
-}
-
-u0 upate_firelight( FireLight * firelight, f32 delta_time )
-{
-	firelight->timer += delta_time;
-	
-	if( firelight->timer > firelight->update_speed )
+	u32 required = ( COMP_COLOR | COMP_ANIMATION | COMP_COLOR_CHANGE );
+	i32 id;
+	for( i32 i = 0; i < room_entities->count; i++ )
 	{
-		if( rand() % 100 < 25 )// 25 % chance of changing colors
+		id = room_entities->items[i];
+		if( ( em->mask[id] & required ) == required && em->type_id[id] == TORCH_ID )
 		{
-			f32 heat = random_float( 0.0, 1.0f );
-			heat *= heat;
-			firelight->target_r = random_float( 230.0f, 255.0f );
-			firelight->target_g = 40.f + ( heat * 150.0f); 
-			firelight->target_b = ( heat > 0.75f )?  ( heat * 45.0f ): 0.0f;
-			firelight->target_brightness = 240.0f + ( heat * 40.0f) ;
-			firelight->speed = random_float( 0.016f, 0.033f);
+
+
+			em->animation[id].accumulator += delta_time;
+			if( em->animation[id].accumulator > em->animation[id].ms_per_frame)
+			{
+				if( rand() % 100 < 25 )// 25 % chance of changing colors
+				{
+					f32 heat = random_float( 0.0, 1.0f );
+					heat *= heat;
+					em->target_color[id].r = random_float( 230.0f, 255.0f );
+					em->target_color[id].g  = 40.f + ( heat * 150.0f); 
+					em->target_color[id].b = ( heat > 0.75f )?  ( heat * 45.0f ): 0.0f;
+					em->target_color[id].a = 240.0f + ( heat * 40.0f) ;
+					em->animation[id].start_val = random_float( 0.016f, 0.033f);
+				}
+				em->color[id].r	+= ( em->target_color[id].r - em->color[id].r ) * em->animation[id].start_val;
+				em->color[id].g	+= ( em->target_color[id].g - em->color[id].g ) * em->animation[id].start_val;
+				em->color[id].b	+= ( em->target_color[id].b - em->color[id].b ) * em->animation[id].start_val;
+				em->color[id].a	+= ( em->target_color[id].a - em->color[id].a ) * em->animation[id].start_val;
+				
+				em->animation[id].accumulator -= em->animation[id].ms_per_frame;
+			}
+
+		
 		}
-		firelight->r += ( firelight->target_r - firelight->r ) * firelight->speed;
-		firelight->g += ( firelight->target_g - firelight->g ) * firelight->speed;
-		firelight->b += ( firelight->target_b - firelight->b ) * firelight->speed;
-		firelight->source.brightness += ( firelight->target_brightness - firelight->source.brightness ) * firelight->speed;
-		firelight->timer -= firelight->update_speed;
 	}
 	return;
 }
-
 
 u0 init_lighting( LightMap * lightmap, SDL_Renderer * renderer )
 {
@@ -112,26 +84,28 @@ u0 update_lighting( LightMap * lightmap, SDL_Renderer * renderer )
 	return;
 }
 
-//u0 render_light_color( LightMap * lightmap, Lightsource * lightsource, SDL_FColor * color )
 
-//u0 render_light_rgb( LightMap * lightmap, Lightsource * lightsource, SDL_Renderer * renderer, u8 r, u8 g, u8 b );
-u0 render_light( LightMap * lightmap, Lightsource * lightsource, SDL_Renderer * renderer )
+
+u0 render_lightsource( Entity_manager * em, Int_list * entity_ids, LightMap * lightmap, SDL_Renderer * renderer )
 {
-	SDL_SetRenderTarget( renderer, lightmap->lightmap );
-	SDL_SetTextureColorMod( lightmap->light_glow, (u8)(lightsource->color>>24), (u8)(lightsource->color>>16), (u8)(lightsource->color>>8) );
-	SDL_SetTextureBlendMode( lightmap->light_glow, SDL_BLENDMODE_ADD );
-	SDL_FRect dest = { lightsource->x - lightsource->brightness, lightsource->y - lightsource->brightness, lightsource->brightness *2.0f, lightsource->brightness *2.0f };
-	SDL_RenderTexture( renderer, lightmap->light_glow, NULL, &dest );
-	SDL_SetRenderTarget( renderer, NULL );
+	u32 required = ( COMP_LIGHTSOURCE | COMP_POSITION | COMP_VISIBLE | COMP_COLOR );
+	i32 id;
+	for( i32 i = 0; i < entity_ids->count; i++ )
+	{
+		id = entity_ids->items[i];
+		if( ( em->mask[id] & required ) == required  )
+		{
+			SDL_SetRenderTarget( renderer, lightmap->lightmap );
+			SDL_SetTextureColorMod( lightmap->light_glow, (u8)(em->color[id].r),  (u8)(em->color[id].g), (u8)(em->color[id].b) );
+			SDL_SetTextureBlendMode( lightmap->light_glow, SDL_BLENDMODE_ADD );
+			SDL_FRect dest = { em->position[id].pos.x - em->color[id].a , em->position[id].pos.y - em->color[id].a, em->color[id].a * 2.0f, em->color[id].a * 2.0f };
+			SDL_RenderTexture( renderer, lightmap->light_glow, NULL, &dest );
+			SDL_SetRenderTarget( renderer, NULL );
+		}
+	}
 	return;
 }
 
-u0 render_firelight( LightMap * lightmap, FireLight * firelight, SDL_Renderer * renderer )
-{
-	change_lightsource_color( &firelight->source, rgba_to_hex( (u8)firelight->r, (u8)firelight->g, (u8)firelight->b, 255 ) );
-	render_light( lightmap, &firelight->source, renderer );
-	return;
-}
 
 u0 render_light_map( LightMap * lightmap, SDL_Renderer * renderer )
 {

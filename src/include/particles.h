@@ -4,30 +4,40 @@
 #include <math.h> 
 #include <SDL3/SDL.h> 
 #include "sys/global.h"
-#include "app_info.h"
-#include "lighting.h"
-
-#define PARTICLE_LIMIT 100
-#define PARTICLE_MASS 5
-
+#include "entity.h"
 
 #define PARTICLE_DIR_RIGHT 0.f
 #define PARTICLE_DIR_DOWN 1.5708
 #define PARTICLE_DIR_LEFT 3.14159
 #define PARTICLE_DIR_UP 4.71239
 
+
+
+//u0 update_particle_pos( Entity_manager * em, Int_list * room_entities, f32 delta_time );
+u0 update_projectile( Entity_manager * em, Int_list * room_entities, f32 delta_time );
+
+	//#include "lighting.h"
+
+/*
+#define PARTICLE_LIMIT 100
+#define PARTICLE_MASS 5
+
+
 typedef struct
 {
-	SDL_FPoint position;
+
+	SDL_FPoint position;	
 	SDL_FPoint momentum;
-	SDL_FPoint gravity;
-	Lightsource lightsource;
+	
+	//SDL_FPoint gravity;
+	//Lightsource lightsource;
 	f32 accumulator;
 	f32 angle;
 	f32 mass;
 	bool solid;
 	bool on;
 	i32 life_time;
+
 }Particle;
 
 typedef struct
@@ -53,4 +63,5 @@ u0 accelerate_particle( Particle * p, SDL_FPoint * v );
 
 u0 reset_pariticles( Particles * particles );
 u0 init_particles( Particles * particls );
+*/
 #endif

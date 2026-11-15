@@ -22,13 +22,13 @@ i32 main( u0 )
 	u64 freq = SDL_GetPerformanceFrequency();
 
 	u64 last_fps_time = SDL_GetTicks();
-
+	
 	init( &state );
 	while( state.app_info.running )
 	{
 		current_time = SDL_GetPerformanceCounter();
 		state.app_info.delta_time = (f64)(current_time - last_time) / (f64)freq;
-		last_time = 	current_time;
+		last_time = current_time;
 		tick( &state );
 		fps_count++;
 		u64 current_ms = SDL_GetTicks();	

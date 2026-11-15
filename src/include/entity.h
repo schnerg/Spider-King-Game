@@ -1,13 +1,20 @@
 #ifndef ENTITY_H
 #define ENTITY_H
 
+#define ENTITY_LIMIT 100
+
 #include <SDL3/SDL.h>
 #include <math.h>
 #include "math.h"
 #include "sys/global.h"
+#include "list.h"
+#include "animations.h"
+#include "app_info.h"
 #include "collision.h"
+#include "components.h"
 #include "textures.h"
 #include "rects.h"
+
 
 extern enum
 {
@@ -15,58 +22,53 @@ extern enum
 	// enimies
 	// items
 	BOMB_ID,
+	TORCH_ID,
+	PROJECTILE_ID,
+	ENTITY_TYPE_COUNT
 }Entity_Type;
 
-extern enum
-{
-	DIR_UP,
-	DIR_DOWN,
-	DIR_LEFT,
-	DIR_RIGHT
-}Direction;
 
 
 typedef struct
 {
-	i32 id;
+	u32 mask;
+	i32 type_id;
+	Movement movement;
+	Position position;
+	SDL_FRect collision;
+	Visible visible;
+	Color color;
+	Color target_color;
+	Animation animation;
 	bool active;
-	i32 type;
-
-	SDL_FRect pos;
-	SDL_FRect velocity;
-	SDL_FRect momentum;
-	f32 max_speed;
-	f32 mass;
-	f32 friction;
-
-	i32 facing;
-	bool flip;
-
-	i32 health;
+}Template;
 
 
-	SDL_FRect hitbox;
-	bool solid;
-	bool object;
+typedef struct
+{
+	Template temps[ENTITY_TYPE_COUNT];
+	u32 mask[ENTITY_LIMIT];
+	i32 type_id[ENTITY_LIMIT];
+	Movement movement[ENTITY_LIMIT];
+	Position position[ENTITY_LIMIT];
+	SDL_FRect collision[ENTITY_LIMIT];
+	Visible visible[ENTITY_LIMIT];
+	Color color[ENTITY_LIMIT];
+	Color target_color[ENTITY_LIMIT];
+	Animation animation[ENTITY_LIMIT];
+	bool active[ENTITY_LIMIT];
+}Entity_manager;
 
-	i32 state;
-	i32 sprite_id;
-}Entity;
 
-//SDL_FRect get_dir( f32 angle, i32 speed );
-//SDL_FRect get_dir( f32 angle, f32 speed );
-//
-//u0 entity_transpher_momentum( Entity * e0, Entity * e1 );
-//u0 entity_transpher_momentum( Entity * e0, Entity * e1, f32 rest );
-u0 entity_transpher_momentum( Entity * e0, Entity * e1, f32 rest, f32 knockback );
-u0 push_entity_dir( Entity * e, f32 angle, f32 speed );
-//u0 init_entity( Entity * e, i32 id, i32 type, i32 sprite_id, bool active, bool solid, bool object, i32 x, i32 y, i32 w, i32 h );
-//Entity * init_entity( i32 id, i32 type, i32 sprite_id, bool active, bool solid, bool object, i32 x, i32 y, i32 w, i32 h );
-Entity * init_entity( i32 id, i32 type, i32 sprite_id, bool active, bool solid, bool object, i32 x, i32 y, i32 w, i32 h, f32 weight, f32 friction );
-u0 entity_collision( Entity * e, SDL_FRect* object );
-//u0 entity_colision( Entity * e, SDL_FRect object, i32 speed )
-//u0 update_entity( Entity * e );
-u0 update_entity( Entity * e, f32 delta_time );
-u0 render_entity( SDL_Renderer * renderer, Entity * e, Textures * textures );
+bool is_entity_touching_rect( Entity_manager * em ,i32 id, SDL_FRect * r );
+u0 init_entity_manager( Entity_manager * em );
+//i32 create_entity( Entity_manager * em, i32 type_id, i32 x, i32 y );
+i32 create_entity( Entity_manager * em, i32 type_id, i32 x, i32 y, f32 direction, f32 rotation );
+u0 render_entities( SDL_Renderer * renderer, Entity_manager * em, Int_list * room_entities, Textures * textures );
+u0 entity_apply_momentum( Entity_manager * em, Int_list * room_entities, f32 delta_time );
+u0 update_entity_pos( Entity_manager * em, Int_list * room_entities );
+u0 update_player( Entity_manager * em, Int_list * room_entities );
+u0 entity_collision( Entity_manager * em, Int_list * room_entities );
+
 
 #endif

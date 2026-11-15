@@ -5,6 +5,7 @@
 #include "sys/global.h"
 #include "state.h"
 #include "app_info.h"
+#include "entity.h"
 #include "text.h"
 #include "inventory.h"
 #include "dungeon.h"

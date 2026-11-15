@@ -8,7 +8,6 @@
 #include "app_info.h"
 #include "text.h"
 #include "ui.h"
-#include "player.h"
 #include "inventory.h"
 #include "dungeon.h"
 #include "textures.h"
@@ -18,6 +17,7 @@ typedef struct
 {
 	App_info app_info;
 	Dungeon dungeon;
+	Entity_manager entity_manager;	
 	LightMap lightmap;
 	
 	SDL_Window * window;
@@ -25,10 +25,8 @@ typedef struct
 	Text message;
 	Fonts fonts;
 	
-	Player player;
 	Inventory inventory;
 	Textures textures;
-	Particles particles;
 	UI ui;
 }State;
 

@@ -2,7 +2,6 @@
 
 bool generate_dungeon_layout( Dungeon * dungeon );
 
-
 u0 free_dungeon( Dungeon * dungeon )
 {
 	for( i32 i = 0; i < NUM_OF_POSSIBLE_ROOMS; i++ )
@@ -12,13 +11,15 @@ u0 free_dungeon( Dungeon * dungeon )
 	}
 }
 
-u0 init_dungeon( Dungeon * dungeon, Player * player, App_info * app_info, Particles * particles )
+
+u0 init_dungeon( Dungeon * dungeon,App_info * app_info,  Entity_manager *em  )
 {
+	dungeon->entity_manager = em;
+
 	for( i32 i = 0; i < NUM_OF_POSSIBLE_ROOMS; i++ )
 		dungeon->rooms[i] = NULL;
-	dungeon->player = player;
+	
 	dungeon->app_info = app_info;
-	dungeon->particles = particles;
 	start_animation( &dungeon->transition, false, 1 / ROOM_TRANSITION_FRAMES );
 	
 	init_list( &dungeon->queue, sizeof( i32 * ) );
@@ -29,6 +30,7 @@ u0 init_dungeon( Dungeon * dungeon, Player * player, App_info * app_info, Partic
 
 u0 update_dungeon( Dungeon * dungeon, LightMap * lightmap, SDL_Renderer * renderer )
 {
+	
 	if( dungeon->transition.animating )
 	{	
 		
@@ -66,6 +68,8 @@ u0 update_dungeon( Dungeon * dungeon, LightMap * lightmap, SDL_Renderer * render
 	else 
 		update_room( &dungeon->transition, &dungeon->next_room_index, &dungeon->transition_dir, dungeon->rooms[dungeon->current_room_index], lightmap, renderer );
 }
+
+
 
 i32 get_neighbour_count( Dungeon * dungeon, i32 index )
 {
@@ -140,7 +144,7 @@ u0 setup_dungeon( Dungeon * dungeon )
 		for( i32 i = 0; i < NUM_OF_POSSIBLE_ROOMS; i++ )
 		{
 			if( 0 < dungeon->layout[i] )
-				dungeon->rooms[i] = generate_room( dungeon->player, dungeon->layout, i, DUNGEON_WIDTH, DUNGEON_HEIGHT, dungeon->app_info, dungeon->particles );
+				dungeon->rooms[i] = generate_room( dungeon->layout, i, DUNGEON_WIDTH, DUNGEON_HEIGHT, dungeon->app_info, dungeon->entity_manager );
 		}
 		dungeon->current_room = dungeon->rooms[dungeon->start_room];	
 	

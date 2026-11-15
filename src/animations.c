@@ -9,18 +9,14 @@ u0 start_animation( Animation * animation, const bool animating, const f32 ms_pe
 	return;
 }
 
+
 bool update_animation( Animation * animation, const f64 delta_time )
 {
 	animation->accumulator += delta_time;
-
-//	if( animation->accumulator > animation->ms_per_frame )
-//	{
-//		animation->accumulator -= animation->ms_per_frame;
-		animation->frame_count++;
-//		return true;
-//	}
+	animation->frame_count++;
 	return true;
 }
+
 
 u0 end_animation( Animation * animation )
 {

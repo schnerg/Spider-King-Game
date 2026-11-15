@@ -6,6 +6,8 @@
 #include "particles.h"
 #include "lighting.h"
 #include "textures.h"
+#include "entity.h"
+
 #include "tools.h"
 #include "room.h"
 #include "list.h"
@@ -22,18 +24,13 @@
 
 typedef struct
 {
-	Player * player;
-	// Dungeon generation stuff
 	i32 room_count;
 	List queue;
 	List end_rooms;
-	//List spawned_rooms;
-	Particles * particles;
-	// other stuff	
 	Animation transition;
 
-	//
-	
+	Entity_manager * entity_manager;
+		
 	App_info * app_info;
 	// 
 	Room * rooms[NUM_OF_POSSIBLE_ROOMS];
@@ -50,13 +47,8 @@ typedef struct
 u0 free_dungeon( Dungeon * dungeon );
 
 u0 render_dungeon( Dungeon * dungeon, Textures * textures, SDL_Renderer * renderer );
-//u0 init_dungeon( Dungeon * dungeon );
-//u0 update_dungeon( Dungeon * dungeon );
-//u0 update_dungeon( Dungeon * dungeon, LightMap * lightmap );
-//u0 update_dungeon( Dungeon * dungeon, LightMap * lightmap, Textures * textures, SDL_Renderer * renderer );
 u0 update_dungeon( Dungeon * dungeon, LightMap * lightmap, SDL_Renderer * renderer );
-//u0 init_dungeon( Dungeon * dungeon, Player * player, App_info * app_info );
-u0 init_dungeon( Dungeon * dungeon, Player * player, App_info * app_info, Particles * particles );
+u0 init_dungeon( Dungeon * dungeon, App_info * app_info, Entity_manager * entity_manager  );
 u0 setup_dungeon( Dungeon * dungeon );
 
 #endif

@@ -21,10 +21,6 @@ u0 render( State * state )
 
 	render_dungeon( &state->dungeon, &state->textures, state->renderer );
 	
-	// render player	
-	if( !state->dungeon.transition.animating )
-		render_player( &state->player, &state->textures, state->renderer  );
-	
 	render_light_map( &state->lightmap, state->renderer );
 	
 	render_hud( &state->ui );

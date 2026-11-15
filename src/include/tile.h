@@ -2,6 +2,7 @@
 #define TILES_H 
 
 #include "sys/global.h"
+#include "entity.h"
 
 
 typedef struct

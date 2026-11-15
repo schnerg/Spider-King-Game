@@ -31,11 +31,11 @@ u0 init( State * state )
 	//state->renderer = SDL_CreateRenderer( state->window, NULL );
 	SDL_SetRenderLogicalPresentation( state->renderer, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX );
 	SDL_HideCursor();	
-	init_dungeon( &state->dungeon, &state->player, &state->app_info , &state->particles);
-	init_player( &state->player, SCREEN_WIDTH / 2 - 25, SCREEN_HEIGHT / 2 - 25, 32, 32 );
-
- 	init_textures( &state->textures, state->renderer );
-	init_particles( &state->particles );
+	init_entity_manager( &state->entity_manager );
+	create_entity( &state->entity_manager, PLAYER_ID, SCREEN_WIDTH/2,SCREEN_HEIGHT/2, 0, 0);
+	init_dungeon( &state->dungeon, &state->app_info , &state->entity_manager );
+ 	
+	init_textures( &state->textures, state->renderer );
  	setup_dungeon( &state->dungeon );
 	init_lighting( &state->lightmap, state->renderer );
 	init_ui( &state->ui, state->dungeon.layout, state->renderer );

@@ -1,6 +1,64 @@
 #include "include/particles.h"
 
 
+
+
+
+
+
+SDL_FPoint get_dir( f32 angle, f32 speed )
+{
+	SDL_FPoint dir = {0,0};
+	f32 temp_angle = atan2(0,0);
+	dir.x =  cos( temp_angle ) * speed ;
+	dir.y =  sin( temp_angle ) * speed ;
+
+	f32 len = sqrt( dir.x *dir.x + dir.y * dir.y);
+	dir.x =  cos( angle ) * len  ;
+	dir.y =  sin( angle ) * len  ;
+	
+ 	len = sqrt( dir.x *dir.x + dir.y * dir.y);
+	dir.x = (( dir.x / len ) * speed ) ;
+	dir.y = (( dir.y / len ) * speed ) ;
+	return dir;
+}
+
+
+u0 update_projectile( Entity_manager * em, Int_list * room_entities, f32 delta_time )
+{
+	//u32 required = ( COMP_POSITION );
+	i32 id;
+	for( i32 i = 0; i < room_entities->count; i++ )
+	{
+		id = room_entities->items[i];
+		if( em->type_id[id]  == PROJECTILE_ID  )
+		{
+			//if( em->animation[id].animating == false )
+			//	continue;
+			em->animation[id].accumulator += delta_time;
+			if( em->animation[id].accumulator > em->animation[id].ms_per_frame )
+			{
+				em->movement[id].momentum = get_dir( em->movement[id].direction, em->movement[id].max_speed );
+				f64 vx = (em->movement[id].momentum.x * em->animation[id].accumulator);// p->mass;
+				f64 vy = (em->movement[id].momentum.y * em->animation[id].accumulator);//p->mass;
+				em->position[id].pos.x += vx ;//* em->animation[id].accumulator;
+				em->position[id].pos.y += vy ;//* em->animation[id].accumulator;
+				em->animation[id].start_val--;
+				em->animation[id].accumulator -= em->animation[id].ms_per_frame;
+				if( em->animation[id].start_val < 0 )
+				{
+				 	em->mask[id] = COMP_NONE ;
+				}
+			}
+		
+		}
+	}
+	return;
+}
+
+
+
+/*
 u0 reset_pariticles( Particles * particles )
 {
 	for( i32 i = 0; i < PARTICLE_LIMIT; i++ )
@@ -139,6 +197,7 @@ u0 div_by( SDL_FPoint * v0, f32 value )
 
 //Particles
 //u0 create_particle_ex( Particle * p, f32 x, f32 y, f32 speed, f32 dir, f32 gravity, i32 life_time, bool on )
+
 u0 create_particle_ex(Particle * p, f32 x, f32 y, f32 speed, f32 dir,f32 mass, f32 gravity, i32 life_time, bool on, bool solid,  f32 brightness, u32 color )
 {
 	create_vector( &p->position, x, y );	
@@ -152,11 +211,10 @@ u0 create_particle_ex(Particle * p, f32 x, f32 y, f32 speed, f32 dir,f32 mass, f
 	p->angle = dir;
 	p->life_time = life_time;
 	p->accumulator = 0;
-	init_lightsource( &p->lightsource, x, y, brightness, color );
+	//init_lightsource( &p->lightsource, x, y, brightness, color );
 	return;
 }
 
-/*
 u0 create_particle(Particle * p, f32 x, f32 y, f32 speed, f32 dir, f32 gravity)
 {
 	create_vector( &p->position, x, y );	
@@ -166,37 +224,32 @@ u0 create_particle(Particle * p, f32 x, f32 y, f32 speed, f32 dir, f32 gravity)
 	create_vector( &p->gravity, 0, gravity );	
 	return;
 }
-*/
 
-/*
 u0 accelerate_particle(Particle * p, SDL_FPoint * v )
 {
 	add_to_vector( &p->velocity, v );
 	return;
 }
-*/
 
 u0 update_particle_ex( Particle * p, f32 delta_time, LightMap * lightmap, SDL_Renderer * renderer )
 {
 	f32 vx, vy;
 	if( p->on )
 	{	
-		render_light( lightmap, &p->lightsource, renderer );
+		//render_light( lightmap, &p->lightsource, renderer );
 		p->accumulator += delta_time;
 		if( p->accumulator > FRAME_LENGTH)
 		{
 			//add_to_vector( &p->position, &p->velocity );
 			add_to_vector( &p->momentum, &p->gravity );
-
-			vx = p->momentum.x;// / p->mass;
-			vy = p->momentum.y;// / p->mass;
-
-			p->position.x += vx * p->accumulator;
-			p->position.y += vy * p->accumulator;
+			vx = (p->momentum.x * p->accumulator);// p->mass;
+			vy = (p->momentum.y * p->accumulator);//p->mass;
+			p->position.x += vx; * p->accumulator;
+			p->position.y += vy ;* p->accumulator;
 			p->life_time--;
-			p->lightsource.x = p->position.x;
-			p->lightsource.y = p->position.y;
-			render_light( lightmap, &p->lightsource, renderer );
+			//p->lightsource.x = p->position.x;
+			//p->lightsource.y = p->position.y;
+		//	render_light( lightmap, &p->lightsource, renderer );
 			if( p->life_time < 0 )
 				p->on = false;
 			p->accumulator -= FRAME_LENGTH;
@@ -204,7 +257,6 @@ u0 update_particle_ex( Particle * p, f32 delta_time, LightMap * lightmap, SDL_Re
 	}
 	return;
 }
-/*
 u0 update_Particle( Particle * p )
 {
 	add_to_vector( &p->position, &p->velocity );
@@ -212,4 +264,3 @@ u0 update_Particle( Particle * p )
 	return;
 }
 */
-

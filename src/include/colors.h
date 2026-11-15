@@ -46,7 +46,10 @@
 #define FADED_ORANGE 0xAF3A03FF
 
 
-
+typedef struct
+{
+	float r, g , b, a;
+}Color;
 
 
 
