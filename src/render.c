@@ -19,7 +19,7 @@ u0 render( State * state )
 	SDL_SetRenderDrawColor( state->renderer, 0, 0, 0, 255 );
 	SDL_RenderClear( state->renderer );
 
-	render_dungeon( &state->dungeon, &state->textures, state->renderer );
+	render_dungeon( &state->dungeon, &state->textures, state->renderer, &state->lightmap );
 	
 	render_light_map( &state->lightmap, state->renderer );
 	
@@ -32,12 +32,8 @@ u0 render( State * state )
 	}	
 	if( state->ui.checking_inventory )
 		render_inventory( &state->ui );
-
-	
 	render_cursor( state );
-
-	//print_app_info( state->renderer, &state->app_info );
-	
+	print_app_info( state->renderer, &state->app_info );
 	SDL_SetRenderTarget( state->renderer, NULL );
 	SDL_RenderPresent( state->renderer );
 	return;

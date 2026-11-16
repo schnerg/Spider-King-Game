@@ -37,10 +37,8 @@ u0 upate_firelight( Entity_manager * em, Int_list * room_entities, f32 delta_tim
 		id = room_entities->items[i];
 		if( ( em->mask[id] & required ) == required && em->type_id[id] == TORCH_ID )
 		{
-
-
-			em->animation[id].accumulator += delta_time;
-			if( em->animation[id].accumulator > em->animation[id].ms_per_frame)
+			em->lighting[id].accumulator += delta_time;
+			if( em->lighting[id].accumulator > em->lighting[id].ms_per_frame)
 			{
 				if( rand() % 100 < 25 )// 25 % chance of changing colors
 				{
@@ -56,8 +54,7 @@ u0 upate_firelight( Entity_manager * em, Int_list * room_entities, f32 delta_tim
 				em->color[id].g	+= ( em->target_color[id].g - em->color[id].g ) * em->animation[id].start_val;
 				em->color[id].b	+= ( em->target_color[id].b - em->color[id].b ) * em->animation[id].start_val;
 				em->color[id].a	+= ( em->target_color[id].a - em->color[id].a ) * em->animation[id].start_val;
-				
-				em->animation[id].accumulator -= em->animation[id].ms_per_frame;
+				em->lighting[id].accumulator -= em->lighting[id].ms_per_frame;
 			}
 
 		
@@ -86,9 +83,9 @@ u0 update_lighting( LightMap * lightmap, SDL_Renderer * renderer )
 
 
 
-u0 render_lightsource( Entity_manager * em, Int_list * entity_ids, LightMap * lightmap, SDL_Renderer * renderer )
+u0 render_lightsource( Entity_manager * em, Int_list * entity_ids, LightMap * lightmap, SDL_Renderer * renderer, f32 x_offset, f32 y_offset )
 {
-	u32 required = ( COMP_LIGHTSOURCE | COMP_POSITION | COMP_VISIBLE | COMP_COLOR );
+	u32 required = ( COMP_LIGHTSOURCE | COMP_POSITION | COMP_COLOR );
 	i32 id;
 	for( i32 i = 0; i < entity_ids->count; i++ )
 	{
@@ -98,7 +95,7 @@ u0 render_lightsource( Entity_manager * em, Int_list * entity_ids, LightMap * li
 			SDL_SetRenderTarget( renderer, lightmap->lightmap );
 			SDL_SetTextureColorMod( lightmap->light_glow, (u8)(em->color[id].r),  (u8)(em->color[id].g), (u8)(em->color[id].b) );
 			SDL_SetTextureBlendMode( lightmap->light_glow, SDL_BLENDMODE_ADD );
-			SDL_FRect dest = { em->position[id].pos.x - em->color[id].a , em->position[id].pos.y - em->color[id].a, em->color[id].a * 2.0f, em->color[id].a * 2.0f };
+			SDL_FRect dest = { (x_offset + em->position[id].pos.x) - em->color[id].a ,(y_offset+ em->position[id].pos.y) - em->color[id].a, em->color[id].a * 2.0f, em->color[id].a * 2.0f };
 			SDL_RenderTexture( renderer, lightmap->light_glow, NULL, &dest );
 			SDL_SetRenderTarget( renderer, NULL );
 		}

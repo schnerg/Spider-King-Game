@@ -1,15 +1,11 @@
 #include "include/particles.h"
 
 
-
-
-
-
-
 SDL_FPoint get_dir( f32 angle, f32 speed )
 {
 	SDL_FPoint dir = {0,0};
-	f32 temp_angle = atan2(0,0);
+	f32 temp_angle = atan2(dir.x,dir.y);
+	
 	dir.x =  cos( temp_angle ) * speed ;
 	dir.y =  sin( temp_angle ) * speed ;
 
@@ -17,9 +13,9 @@ SDL_FPoint get_dir( f32 angle, f32 speed )
 	dir.x =  cos( angle ) * len  ;
 	dir.y =  sin( angle ) * len  ;
 	
- 	len = sqrt( dir.x *dir.x + dir.y * dir.y);
-	dir.x = (( dir.x / len ) * speed ) ;
-	dir.y = (( dir.y / len ) * speed ) ;
+ 	//len = sqrt( dir.x *dir.x + dir.y * dir.y);
+	//dir.x = (( dir.x / len ) * speed ) ;
+	//dir.y = (( dir.y / len ) * speed ) ;
 	return dir;
 }
 
@@ -31,26 +27,28 @@ u0 update_projectile( Entity_manager * em, Int_list * room_entities, f32 delta_t
 	for( i32 i = 0; i < room_entities->count; i++ )
 	{
 		id = room_entities->items[i];
-		if( em->type_id[id]  == PROJECTILE_ID  )
+
+		if( em->mask[id] != COMP_NONE && (em->type_id[id] == PROJECTILE_ID || em->type_id[id] == PARTICLE_ID ) )
 		{
-			//if( em->animation[id].animating == false )
-			//	continue;
-			em->animation[id].accumulator += delta_time;
-			if( em->animation[id].accumulator > em->animation[id].ms_per_frame )
-			{
+			if( em->movement[id].momentum.x == 0 && em->movement[id].momentum.y == 0 )
 				em->movement[id].momentum = get_dir( em->movement[id].direction, em->movement[id].max_speed );
-				f64 vx = (em->movement[id].momentum.x * em->animation[id].accumulator);// p->mass;
-				f64 vy = (em->movement[id].momentum.y * em->animation[id].accumulator);//p->mass;
-				em->position[id].pos.x += vx ;//* em->animation[id].accumulator;
-				em->position[id].pos.y += vy ;//* em->animation[id].accumulator;
+			em->movement[id].velocity = em->movement[id].momentum;
+			em->position[id].pos.x += em->movement[id].momentum.x * delta_time ;//* em->animation[id].accumulator;
+			em->position[id].pos.y += em->movement[id].momentum.y* delta_time ;//* em->animation[id].accumulator;
+
+			em->animation[id].accumulator += delta_time;
+			while( em->animation[id].accumulator >= em->animation[id].ms_per_frame )
+			{
 				em->animation[id].start_val--;
 				em->animation[id].accumulator -= em->animation[id].ms_per_frame;
 				if( em->animation[id].start_val < 0 )
 				{
+					remove_item( room_entities, i );
 				 	em->mask[id] = COMP_NONE ;
+					i--;
+					break;
 				}
 			}
-		
 		}
 	}
 	return;
@@ -203,8 +201,10 @@ u0 create_particle_ex(Particle * p, f32 x, f32 y, f32 speed, f32 dir,f32 mass, f
 	create_vector( &p->position, x, y );	
 	create_vector( &p->momentum, 0, 0 );
 	p->mass = mass;	
+	
 	set_lenth( &p->momentum, speed );
 	set_angle( &p->momentum, dir);
+	
 	create_vector( &p->gravity, 0 ,gravity );	
 	p->on = on;
 	p->solid = solid;

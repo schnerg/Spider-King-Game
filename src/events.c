@@ -41,7 +41,8 @@ u0 events( State * state )
 	f32 direction;
 	if( numkeys > 0 )
 	{
-		if( !state->ui.paused && !state->ui.checking_inventory &&  ( keys[SDL_SCANCODE_DOWN] || keys[SDL_SCANCODE_RIGHT] || keys[SDL_SCANCODE_LEFT] || keys[SDL_SCANCODE_UP] ) )
+
+		if( !state->ui.paused && state->entity_manager.attack[0].animating && !state->ui.checking_inventory &&  ( keys[SDL_SCANCODE_DOWN] || keys[SDL_SCANCODE_RIGHT] || keys[SDL_SCANCODE_LEFT] || keys[SDL_SCANCODE_UP] ) )
 		{	
 			if( keys[SDL_SCANCODE_UP] ) direction = PARTICLE_DIR_UP;
 			else if( keys[SDL_SCANCODE_DOWN] ) direction = PARTICLE_DIR_DOWN;
@@ -49,6 +50,7 @@ u0 events( State * state )
 			else if( keys[SDL_SCANCODE_RIGHT] ) direction = PARTICLE_DIR_RIGHT;	
 			append_to_int_list( &state->dungeon.rooms[state->dungeon.current_room_index]->entity_ids, create_entity( &state->entity_manager, PROJECTILE_ID, state->entity_manager.position[0].pos.x + state->entity_manager.position[0].center.x, state->entity_manager.position[0].pos.y + state->entity_manager.position[0].center.y ,direction, 0) );
 			//create_particle_ex( &state->particles.particles[state->particles.index++], state->player.base->pos.x + state->player.base->pos.w / 2, state->player.base->pos.y + state->player.base->pos.h, PROJECTILE_SPEED, PARTICLE_DIR_RIGHT, PARTICLE_MASS,  0, PROJECTILE_LIFE_TIME, true, true, PROJECTILE_BRIGHTNESS,  rgba_to_hex( rand_in_range( 0, 255 ), rand_in_range(0,255), rand_in_range(0, 255), 255));
+			state->entity_manager.attack[0].animating = false;
 		}
 	}
 	return;

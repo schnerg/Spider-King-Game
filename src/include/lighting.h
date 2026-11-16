@@ -45,7 +45,7 @@ u0 upate_firelight( Entity_manager * em, Int_list * room_entities, f32 delta_tim
 //u0 change_lightsource_color( Lightsource * lightsource, u32 color );
 
 u0 update_lighting( LightMap * lightmap, SDL_Renderer * renderer );
-u0 render_lightsource( Entity_manager * em, Int_list * entity_ids, LightMap * lightmap, SDL_Renderer * renderer );
+u0 render_lightsource( Entity_manager * em, Int_list * entity_ids, LightMap * lightmap, SDL_Renderer * renderer, f32 x_offset, f32 y_offset );
 //u0 render_lighting( LightMap * lightmap, SDL_Renderer * renderer );
 u0 render_light_map( LightMap * lightmap, SDL_Renderer * renderer );
 

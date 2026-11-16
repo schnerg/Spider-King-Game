@@ -4,6 +4,7 @@
 u0 quit( State * state)
 {
 	free_dungeon( &state->dungeon );
+ 	free_entity_manager( &state->entity_manager );
 	//free_player( &state->player );
 	SDL_DestroyWindow( state->window );
 	SDL_DestroyRenderer( state->renderer );

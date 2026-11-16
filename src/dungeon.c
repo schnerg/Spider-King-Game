@@ -28,7 +28,7 @@ u0 init_dungeon( Dungeon * dungeon,App_info * app_info,  Entity_manager *em  )
 }
 
 
-u0 update_dungeon( Dungeon * dungeon, LightMap * lightmap, SDL_Renderer * renderer )
+u0 update_dungeon( Dungeon * dungeon )
 {
 	
 	if( dungeon->transition.animating )
@@ -66,7 +66,7 @@ u0 update_dungeon( Dungeon * dungeon, LightMap * lightmap, SDL_Renderer * render
 		}
 	}
 	else 
-		update_room( &dungeon->transition, &dungeon->next_room_index, &dungeon->transition_dir, dungeon->rooms[dungeon->current_room_index], lightmap, renderer );
+		update_room( &dungeon->transition, &dungeon->next_room_index, &dungeon->transition_dir, dungeon->rooms[dungeon->current_room_index] );
 }
 
 
@@ -188,10 +188,10 @@ bool generate_dungeon_layout( Dungeon * dungeon )
 
 
 
-u0 render_dungeon( Dungeon * dungeon, Textures * textures, SDL_Renderer * renderer )
+u0 render_dungeon( Dungeon * dungeon, Textures * textures, SDL_Renderer * renderer, LightMap *lightmap )
 {
-	render_room( dungeon->rooms[dungeon->current_room_index], textures, renderer, dungeon->transition.animating );
+	render_room( dungeon->rooms[dungeon->current_room_index], textures, renderer, lightmap );
 	if( dungeon->transition.animating )
-		render_room( dungeon->rooms[dungeon->next_room_index], textures, renderer, dungeon->transition.animating );
+		render_room( dungeon->rooms[dungeon->next_room_index], textures, renderer, lightmap );
 	return;
 }

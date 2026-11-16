@@ -1,5 +1,6 @@
 #include "include/init.h"
 
+
 u0 print_SDL3_library_info()
 {
 	const i32 compiled = SDL_VERSION;
@@ -20,16 +21,19 @@ u0 print_SDL3_render_info()
 
 u0 init( State * state )
 {
+	printf("init_entity_manager\n");
 	srand( time( NULL ) );
  	init_app_info( &state->app_info );
 	SDL_Init( SDL_INIT_VIDEO );
 	SDL_SetHint(SDL_HINT_SHUTDOWN_DBUS_ON_QUIT, "1");
-	state->window = SDL_CreateWindow( "spiderking", SCREEN_WIDTH, SCREEN_HEIGHT, SDL_WINDOW_RESIZABLE | SDL_WINDOW_MAXIMIZED );
+	state->window = SDL_CreateWindow( "spiderking", SCREEN_WIDTH, SCREEN_HEIGHT, SDL_WINDOW_RESIZABLE | SDL_WINDOW_MAXIMIZED | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+	SDL_SetDefaultTextureScaleMode(state->renderer, SDL_SCALEMODE_NEAREST);
 	print_SDL3_library_info();
 	print_SDL3_render_info();
 	state->renderer = SDL_CreateGPURenderer( NULL, state->window );
 	//state->renderer = SDL_CreateRenderer( state->window, NULL );
 	SDL_SetRenderLogicalPresentation( state->renderer, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX );
+	//SDL_SetRenderLogicalPresentation( state->renderer, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
 	SDL_HideCursor();	
 	init_entity_manager( &state->entity_manager );
 	create_entity( &state->entity_manager, PLAYER_ID, SCREEN_WIDTH/2,SCREEN_HEIGHT/2, 0, 0);

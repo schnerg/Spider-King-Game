@@ -18,7 +18,7 @@ typedef struct
 {	
 	bool show_fps;
 	i32 fps;
-	f64 delta_time;
+	f32 delta_time;
 	bool running;
 }App_info;
 

@@ -46,8 +46,11 @@ typedef struct
 
 u0 free_dungeon( Dungeon * dungeon );
 
-u0 render_dungeon( Dungeon * dungeon, Textures * textures, SDL_Renderer * renderer );
-u0 update_dungeon( Dungeon * dungeon, LightMap * lightmap, SDL_Renderer * renderer );
+u0 render_dungeon( Dungeon * dungeon, Textures * textures, SDL_Renderer * renderer, LightMap *lightmap );
+u0 update_dungeon( Dungeon * dungeon );
+
+//u0 render_dungeon( Dungeon * dungeon, Textures * textures, SDL_Renderer * renderer );
+//u0 update_dungeon( Dungeon * dungeon, LightMap * lightmap, SDL_Renderer * renderer );
 u0 init_dungeon( Dungeon * dungeon, App_info * app_info, Entity_manager * entity_manager  );
 u0 setup_dungeon( Dungeon * dungeon );
 

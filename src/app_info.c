@@ -5,7 +5,7 @@ u0 print_app_info( SDL_Renderer * renderer, App_info * app_info )
 {
 	SDL_SetRenderTarget( renderer, NULL );
 	SDL_SetRenderDrawColorHex( renderer, WHITE );
-	SDL_RenderDebugTextFormat( renderer, 0.0f, 0.0f, "FPS: %i", app_info->fps );
+	SDL_RenderDebugTextFormat( renderer, SCREEN_WIDTH - 100, 0 , "FPS: %i", app_info->fps );
 	return;
 }
 

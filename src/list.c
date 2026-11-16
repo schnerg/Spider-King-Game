@@ -13,8 +13,10 @@ u0 init_int_list( Int_list * list )
 
 u0 remove_item( Int_list * list, i32 index )
 {
-	for( i32 i = index; i < list->count; i++ )
-		list->items[i] = list->items[i+1];
+	if( index < 0  || index >= list->count )
+		return;
+	//for( i32 i = index; i < list->count - 1; i++ )
+	list->items[index] = list->items[list->count - 1];
 	list->count--;
 	return;
 }
@@ -22,6 +24,8 @@ u0 remove_item( Int_list * list, i32 index )
 
 u0 append_to_int_list( Int_list * list, i32 id )
 {
+	if( id < 0 )
+		return;
 	if( NULL == list->items )
 	{
 		list->items = calloc( 1, sizeof( i32 ) );

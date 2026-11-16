@@ -45,9 +45,9 @@ typedef struct
 }Room;
 
 
-u0 render_room( Room * room, Textures * textures, SDL_Renderer * renderer, bool transitioning );
+u0 render_room( Room * room, Textures * textures, SDL_Renderer * renderer, LightMap *lightmap );
 u0 free_room( Room * room );
 Room * generate_room( u8 * layout, i32 index, i32 dungeon_width, i32 dungeon_height , App_info * app_info, Entity_manager * em );
-u0 update_room( Animation * animation, i32 * next_room, i32 * dir, Room * room, LightMap * lightmap, SDL_Renderer * renderer );
+u0 update_room( Animation * animation, i32 * next_room, i32 * dir, Room * room );
 
 #endif
