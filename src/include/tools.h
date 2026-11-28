@@ -2,7 +2,7 @@
 #define TOOLS_H
 
 #include "sys/global.h"
-#include "rects.h"
+#include "shapes.h"
 
 //#define RANDOM_MAX 2147483647
 

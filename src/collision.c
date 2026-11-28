@@ -3,9 +3,19 @@
 
 
 
+
 bool is_inRange( i32 min0, i32 max0, i32 min1, i32 max1)
 {
 	 return ( max0 >= min1 && min0 <= max1 );
+}
+
+bool is_circles_touching(Circle *circle0, Circle *circle1)
+{
+	f32 dx = circle0->center.x - circle1->center.x;
+	f32 dy = circle0->center.y - circle1->center.y;
+	f32 dist_sq = (dx * dx) + (dy * dy);
+	f32 radii_sum = circle0->radius + circle1->radius;
+	return dist_sq <= (radii_sum * radii_sum);
 }
 
 

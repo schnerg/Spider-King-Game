@@ -1,4 +1,5 @@
 #include "include/entity.h"
+#include "include/textures.h"
 
 u0 free_entity_manager( Entity_manager * em )
 {
@@ -23,7 +24,7 @@ u0 init_entity_manager( Entity_manager * em )
 	em->type_id = calloc( ENTITY_LIMIT, sizeof( i32 ));
 	em->movement = calloc( ENTITY_LIMIT, sizeof( Movement ));
 	em->position = calloc( ENTITY_LIMIT, sizeof( Position));
-	em->collision = calloc( ENTITY_LIMIT, sizeof( SDL_FRect ));
+	em->collision = calloc( ENTITY_LIMIT, sizeof( f32 ));
 	em->visible = calloc( ENTITY_LIMIT, sizeof( Visible ));
 	em->color = calloc( ENTITY_LIMIT, sizeof( Color ));
 	em->target_color = calloc( ENTITY_LIMIT, sizeof( Color ));
@@ -39,8 +40,8 @@ u0 init_entity_manager( Entity_manager * em )
 	{
 		.mask = ( COMP_SOLID | COMP_VISIBLE | COMP_POSITION | COMP_MOVEMENT | COMP_ANIMATION | COMP_COLOR  | COMP_LIGHTSOURCE ),
 		.type_id = PROJECTILE_ID,
-		.position = (Position){ .pos = (SDL_FRect){0,0,0,0}, .center = (SDL_FPoint){0,0},},
-		.collision = (SDL_FRect){0,0,5,5},
+		.position = (Position){ .pos = (SDL_FRect){0,0,10,10}, .center = (SDL_FPoint){5,5} },
+		.collision = 5,
 		.movement = (Movement)
 		{ 
 			.velocity = (SDL_FPoint){ 0,0 },
@@ -60,7 +61,7 @@ u0 init_entity_manager( Entity_manager * em )
 		.mask = (COMP_SOLID | COMP_POSITION | COMP_MOVEMENT | COMP_VISIBLE | COMP_PLAYER | COMP_SPRITE | COMP_ATTACK ),
 		.type_id = PLAYER_ID,
 		.position  = (Position){ .pos = (SDL_FRect){ SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, CELL_SIZE, CELL_SIZE }, .center = (SDL_FPoint){CELL_SIZE/2,CELL_SIZE/2}, },
-		.collision = (SDL_FRect){ 6,6 ,CELL_SIZE -10, CELL_SIZE - 6 },
+		.collision = CELL_SIZE /2,
 		.movement = (Movement)
 		{ 
 			.velocity = (SDL_FPoint){ 0,0 },
@@ -70,7 +71,7 @@ u0 init_entity_manager( Entity_manager * em )
 			.mass = 1,
 			.direction = 0,
 		},
-		.visible = (Visible){ .type = SPRITE, .sprite_id = SWORD_GUY_F0, .flip = false, .angle = 0 },
+		.visible = (Visible){ .type = SPRITE, .sprite_id = SPIDER_MAGE_F0, .flip = false, .angle = 0 },
 		.attack = (Animation){ .animating = true, .ms_per_frame = 0.2, .accumulator = 0 },
 	};	
 	
@@ -88,48 +89,132 @@ u0 init_entity_manager( Entity_manager * em )
 
 	em->temps[BOMB_ID] = (Template) 
 	{
-			.mask = (COMP_SOLID | COMP_POSITION | COMP_MOVEMENT | COMP_VISIBLE | COMP_SPRITE),
-			.type_id = BOMB_ID,
-			.position  = (Position){ .pos = (SDL_FRect){ SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, CELL_SIZE, CELL_SIZE }, .center = (SDL_FPoint){0,0}, },
-			.collision = (SDL_FRect){ 9,9, CELL_SIZE -17, CELL_SIZE -17 },
-			.movement = (Movement){ 
-				.velocity = (SDL_FPoint){ 0,0 },
-				.momentum = (SDL_FPoint){ 0,0 },
-				.friction = 400,
-				.max_speed = 400,
-				.mass = 0.05,
-				.direction = 0,
-			},
-			.visible = (Visible){ .type = SPRITE, .sprite_id = BOMB_F0, .flip = false, .angle = 0 },
+		.mask = (COMP_SOLID | COMP_POSITION | COMP_MOVEMENT | COMP_VISIBLE | COMP_SPRITE),
+		.type_id = BOMB_ID,
+		.position  = (Position){ .pos = (SDL_FRect){ SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, CELL_SIZE, CELL_SIZE }, .center = (SDL_FPoint){CELL_SIZE /2,CELL_SIZE/2}, },
+		.collision = CELL_SIZE /2,
+		.movement = (Movement){ 
+			.velocity = (SDL_FPoint){ 0,0 },
+			.momentum = (SDL_FPoint){ 0,0 },
+			.friction = 400,
+			.max_speed = 400,
+			.mass = 0.05,
+			.direction = 0,
+		},
+		.visible = (Visible){ .type = SPRITE, .sprite_id = BOMB_F0, .flip = false, .angle = 0 },
 	};
+
 	em->temps[WALL_ID] = (Template) 
 	{
-			.mask = ( COMP_SOLID | COMP_POSITION |  COMP_VISIBLE | COMP_STATIC | COMP_SPRITE ),
-			.type_id = WALL_ID,
-			.position  = (Position){ .pos = (SDL_FRect){0,0, CELL_SIZE, CELL_SIZE }, .center = (SDL_FPoint){CELL_SIZE /2 ,CELL_SIZE/2}, },
-			.collision = (SDL_FRect){ 0,0, CELL_SIZE , CELL_SIZE },
-			.visible = (Visible){ .type = TILE, .sprite_id = BRICK_WALL, .flip = false, .angle = 0 },
+		.mask = ( COMP_SOLID | COMP_POSITION |  COMP_VISIBLE | COMP_STATIC | COMP_SPRITE ),
+		.type_id = WALL_ID,
+		.position  = (Position){ .pos = (SDL_FRect){0,0, CELL_SIZE, CELL_SIZE }, .center = (SDL_FPoint){CELL_SIZE /2 ,CELL_SIZE/2}, },
+		.collision = CELL_SIZE / 2,
+		.visible = (Visible){ .type = TILE, .sprite_id = BRICK_WALL, .flip = false, .angle = 0 },
+	};
+	
+	em->temps[DOORWAY_ID] = (Template) 
+	{
+		.mask = ( COMP_SOLID | COMP_POSITION | COMP_VISIBLE | COMP_STATIC | COMP_SPRITE ),
+		.type_id = DOORWAY_ID,
+		.position  = (Position){ .pos = (SDL_FRect){0,0, CELL_SIZE, CELL_SIZE }, .center = (SDL_FPoint){CELL_SIZE /2 ,CELL_SIZE/2}, },
+		.collision = CELL_SIZE / 2,
+		.visible = (Visible){ .type = SPRITE, .sprite_id = DOORWAY_OPEN, .flip = false, .angle = 0 },
 	};
 
 	em->temps[PARTICLE_ID] = (Template) 
 	{
-			.mask = ( COMP_POSITION | COMP_MOVEMENT | COMP_COLOR  | COMP_LIGHTSOURCE | COMP_ANIMATION ),
-			.type_id = PARTICLE_ID,
-			.position  = (Position){ .pos = (SDL_FRect){0,0, 1, 1 }, .center = (SDL_FPoint){ 0.5f , 0.5f }},
-			.movement = (Movement)
-			{ 
-				.velocity = (SDL_FPoint){ 0,0 },
-				.momentum = (SDL_FPoint){ 0,0 },
-				.friction = 0,
-				.max_speed = 100,
-				.mass = 0,
-				.direction = 0,
-			},
-			.animation = (Animation){ .animating = true, .start_val = 15, .ms_per_frame = 0.016, .accumulator = 0 },
-			.lighting = (Animation){ .animating = true, .start_val = 15, .ms_per_frame = 0.016, .accumulator = 0 },
-			.color = (Color){ .r = 240, .g = 120, .b = 10, .a = 10 },
-//			.visible = (Visible){ .type = TILE, .sprite_id = BRICK_WALL, .flip = false, .angle = 0 },
+		.mask = ( COMP_POSITION | COMP_MOVEMENT | COMP_COLOR  | COMP_LIGHTSOURCE | COMP_ANIMATION ),
+		.type_id = PARTICLE_ID,
+		.position  = (Position){ .pos = (SDL_FRect){0,0, 1, 1 }, .center = (SDL_FPoint){ 0.5f , 0.5f }},
+		.movement = (Movement)
+		{ 
+			.velocity = (SDL_FPoint){ 0,0 },
+			.momentum = (SDL_FPoint){ 0,0 },
+			.friction = 0,
+			.max_speed = 100,
+			.mass = 0,
+			.direction = 0,
+		},
+		.animation = (Animation){ .animating = true, .start_val = 15, .ms_per_frame = 0.016, .accumulator = 0 },
+		.lighting = (Animation){ .animating = true, .start_val = 15, .ms_per_frame = 0.016, .accumulator = 0 },
+		.color = (Color){ .r = 240, .g = 120, .b = 10, .a = 10 },
+//	.visible = (Visible){ .type = TILE, .sprite_id = BRICK_WALL, .flip = false, .angle = 0 },
 	};
+
+
+	em->temps[SPIDER_EATER_ID] = (Template)
+	{
+		.mask = ( COMP_SOLID | COMP_POSITION | COMP_VISIBLE | COMP_MOVEMENT | COMP_SPRITE ),
+		.type_id = SPIDER_EATER_ID,
+		.position  = (Position){ .pos = (SDL_FRect){0,0, CELL_SIZE, CELL_SIZE }, .center = (SDL_FPoint){  CELL_SIZE / 2 , CELL_SIZE /2 }},
+		.collision = CELL_SIZE /2,
+		.movement = (Movement)
+		{ 
+			.velocity = (SDL_FPoint){ 0,0 },
+			.momentum = (SDL_FPoint){ 0,0 },
+			.friction = 500,
+			.max_speed = 200,
+			.mass = 1,
+			.direction = 0,
+		},
+		.visible = (Visible){ .type = SPRITE, .sprite_id = SPIDER_EATER_F1, .flip = false, .angle = 0 },
+	};
+
+	em->temps[SWORD_GUY_ID] = (Template)
+	{
+		.mask = ( COMP_SOLID | COMP_POSITION | COMP_VISIBLE | COMP_MOVEMENT | COMP_SPRITE  ),
+		.type_id = SWORD_GUY_ID,
+		.position  = (Position){ .pos = (SDL_FRect){0,0, CELL_SIZE, CELL_SIZE }, .center = (SDL_FPoint){  CELL_SIZE / 2 , CELL_SIZE /2 }},
+		.collision = CELL_SIZE /2,
+		.movement = (Movement)
+		{ 
+			.velocity = (SDL_FPoint){ 0,0 },
+			.momentum = (SDL_FPoint){ 0,0 },
+			.friction = 500,
+			.max_speed = 200,
+			.mass = 1,
+			.direction = 0,
+		},
+		.visible = (Visible){ .type = SPRITE, .sprite_id = SWORD_GUY_ID, .flip = false, .angle = 0 },
+	};
+
+	em->temps[SPIDER_KING_ID] = (Template)
+	{
+		.mask = ( COMP_SOLID | COMP_POSITION | COMP_VISIBLE | COMP_MOVEMENT | COMP_SPRITE   ),
+		.type_id = SPIDER_KING_ID,
+		.position  = (Position){ .pos = (SDL_FRect){0,0, CELL_SIZE, CELL_SIZE }, .center = (SDL_FPoint){  CELL_SIZE / 2 , CELL_SIZE /2 }},
+		.collision = CELL_SIZE /2,
+		.movement = (Movement)
+		{ 
+			.velocity = (SDL_FPoint){ 0,0 },
+			.momentum = (SDL_FPoint){ 0,0 },
+			.friction = 500,
+			.max_speed = 200,
+			.mass = 1,
+			.direction = 0,
+		},
+		.visible = (Visible){ .type = SPRITE, .sprite_id = SPIDER_KING_F0, .flip = false, .angle = 0 },
+	};
+
+	em->temps[FROG_KING_ID] = (Template)
+	{
+		.mask = ( COMP_SOLID | COMP_POSITION | COMP_VISIBLE | COMP_MOVEMENT | COMP_SPRITE   ),
+		.type_id = FROG_KING_ID,
+		.position  = (Position){ .pos = (SDL_FRect){0,0, CELL_SIZE, CELL_SIZE }, .center = (SDL_FPoint){  CELL_SIZE / 2 , CELL_SIZE /2 }},
+		.collision = CELL_SIZE /2,
+		.movement = (Movement)
+		{ 
+			.velocity = (SDL_FPoint){ 0,0 },
+			.momentum = (SDL_FPoint){ 0,0 },
+			.friction = 500,
+			.max_speed = 200,
+			.mass = 1,
+			.direction = 0,
+		},
+		.visible = (Visible){ .type = SPRITE, .sprite_id = FROG_KING_F0, .flip = false, .angle = 0 },
+	};
+
 	return;
 }
 
@@ -141,7 +226,6 @@ i32 get_id( Entity_manager * em )
 			return i;
 	return -1;
 }
-
 
 i32 create_entity( Entity_manager * em, i32 type_id, i32 x, i32 y, f32 direction, f32 rotation )
 {
@@ -200,29 +284,24 @@ i32 create_entity_particle( Entity_manager * em, i32 type_id, i32 x, i32 y, f32 
 }
 
 
-
 bool is_touching_entities( Entity_manager * em ,i32 id0, i32 id1 )
 {
-	SDL_FRect hitbox0 = { em->position[id0].pos.x + em->collision[id0].x, em->position[id0].pos.y + em->collision[id0].y, em->collision[id0].w, em->collision[id0].h };
-	SDL_FRect hitbox1 = { em->position[id1].pos.x + em->collision[id1].x, em->position[id1].pos.y + em->collision[id1].y, em->collision[id1].w, em->collision[id1].h };
-	return is_touching( &hitbox0, &hitbox1 );
+
+	Circle hitcircle0 = { .center = (SDL_FPoint){ .x = em->position[id0].pos.x + em->position[id0].center.x, . y = em->position[id0].pos.y + em->position[id0].center.y}, .radius =  em->collision[id0] };
+	Circle hitcircle1 = { .center = (SDL_FPoint){ .x = em->position[id1].pos.x + em->position[id1].center.x, . y = em->position[id1].pos.y + em->position[id1].center.y}, .radius =  em->collision[id1] };
+	return is_circles_touching( &hitcircle0, &hitcircle1 );
 }
 
-bool is_entity_touching_rect( Entity_manager * em ,i32 id, SDL_FRect * r )
-{
-	SDL_FRect hitbox = { em->position[id].pos.x + em->collision[id].x , em->position[id].pos.y + em->collision[id].y, em->collision[id].w, em->collision[id].h };
-	return is_touching( &hitbox, r );
-}
 
 u0 transfer_momentum( Entity_manager * em, i32 id0, i32 id1 )
 {
 	f32 rest = .5;
 	f32 knockback = 0.3;
 	
-	SDL_FPoint p0 = { (em->position[id0].pos.x +em->collision[id0].x) + (em->collision[id0].w/ 2), (em->position[id0].pos.y +em->collision[id0].y) + (em->collision[id0].h/ 2) };
+	SDL_FPoint p0 = { (em->position[id0].pos.x + em->position[id0].center.x) , (em->position[id0].pos.y +em->position[id0].center.y) };
 	f64 p0_mass = em->movement[id0].mass;
 
-	SDL_FPoint p1 = { (em->position[id1].pos.x + em->collision[id1].x) + (em->collision[id1].w/ 2), (em->position[id1].pos.y +em->collision[id1].y) + (em->collision[id1].h/ 2) };
+	SDL_FPoint p1 = { (em->position[id1].pos.x + em->position[id1].center.x) , (em->position[id1].pos.y +em->position[id1].center.y) };
 	f64 p1_mass = em->movement[id1].mass;
 	
 	f64 dx = p1.x - p0.x;
@@ -341,8 +420,10 @@ u0 entity_collision( Entity_manager * em, Int_list * room_entities )
 			}
 			if( id0 == PLAYER_ID )
 				continue;
-			SDL_FRect p0 = { em->position[id0].pos.x + em->collision[id0].x + (em->collision[id0].w/ 2), em->position[id0].pos.y +em->collision[id0].y + (em->collision[id0].h/ 2), 0, 0 };
-			SDL_FRect p1 = { em->position[id1].pos.x + em->collision[id1].x + (em->collision[id1].w/ 2), em->position[id1].pos.y +em->collision[id1].y + (em->collision[id1].h/ 2), 0, 0 };
+			
+
+			SDL_FRect p0 = { (em->position[id0].pos.x + em->position[id0].center.x) , (em->position[id0].pos.y +em->position[id0].center.y), 0,0  };
+			SDL_FRect p1 = { (em->position[id1].pos.x + em->position[id1].center.x) , (em->position[id1].pos.y +em->position[id1].center.y), 0,0  };
 			
 			SDL_FPoint dir = push_entity_dir( find_angle_radians( &p1, &p0 ), 2 );
 			em->movement[id0].velocity.x += dir.x;
@@ -460,14 +541,18 @@ u0 render_entities( SDL_Renderer * renderer, Entity_manager * em, Int_list * roo
 		id = room_entities->items[i];
 		if( ( em->mask[id] & required ) != required  )
 			continue;
+		
 		dest = em->position[id].pos;
 		dest.x += x_offset;
 		dest.y += y_offset;
 		set_src_rect( &textures->src, em->visible[id].sprite_id );
+		
+
 		if( em->visible[id].type == SPRITE )
 			SDL_RenderTextureRotated(renderer, textures->sprites, &textures->src, &dest, em->visible[id].angle, &em->position[id].center, em->visible[id].flip  );
 		else
 			SDL_RenderTextureRotated(renderer, textures->sheet, &textures->src, &dest, em->visible[id].angle, &em->position[id].center, em->visible[id].flip  );
+	//	fill_circle( renderer, &(Circle){ .center = (SDL_FPoint){ .x = em->position[id].pos.x + em->position[id].center.x, .y = em->position[id].pos.y + em->position[id].center.y }, .radius = em->collision[id] } );
 	}
 	return;
 }

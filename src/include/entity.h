@@ -1,7 +1,7 @@
 #ifndef ENTITY_H
 #define ENTITY_H
 
-#define ENTITY_LIMIT 10000
+#define ENTITY_LIMIT 1000
 
 #include <SDL3/SDL.h>
 #include <math.h>
@@ -13,7 +13,7 @@
 #include "collision.h"
 #include "components.h"
 #include "textures.h"
-#include "rects.h"
+#include "shapes.h"
 #include "tools.h"
 
 
@@ -21,11 +21,16 @@ extern enum
 {
 	PLAYER_ID = 0,
 	// enimies
+	SPIDER_EATER_ID,
+	SWORD_GUY_ID,
+	SPIDER_KING_ID,
+	FROG_KING_ID,
 	// items
 	BOMB_ID,
 	TORCH_ID,
 	PROJECTILE_ID,
 	PARTICLE_ID,
+	DOORWAY_ID,
 	WALL_ID,
 	ENTITY_TYPE_COUNT
 }Entity_Type;
@@ -38,7 +43,7 @@ typedef struct
 	i32 type_id;
 	Movement movement;
 	Position position;
-	SDL_FRect collision;
+	f32 collision;
 	Visible visible;
 	Color color;
 	Color target_color;
@@ -56,7 +61,7 @@ typedef struct
 	i32 *type_id;//[ENTITY_LIMIT];
 	Movement *movement;//[ENTITY_LIMIT];
 	Position* position;//[ENTITY_LIMIT];
-	SDL_FRect* collision;//[ENTITY_LIMIT];
+	f32 * collision;//[ENTITY_LIMIT];
 	Visible *visible;//[ENTITY_LIMIT];
 	Color *color;//[ENTITY_LIMIT];
 	Color *target_color;//[ENTITY_LIMIT];

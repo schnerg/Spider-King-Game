@@ -8,7 +8,6 @@
 #include "app_info.h"
 #include "text.h"
 #include "ui.h"
-#include "inventory.h"
 #include "dungeon.h"
 #include "textures.h"
 
@@ -25,7 +24,6 @@ typedef struct
 	Text message;
 	Fonts fonts;
 	
-	Inventory inventory;
 	Textures textures;
 	UI ui;
 }State;

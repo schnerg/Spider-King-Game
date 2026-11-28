@@ -1,6 +1,12 @@
 #include "include/math.h"
 
 
+f32 absolute( f32 i )
+{
+	if( i < 0 )
+		return i * -1;
+	return i;
+}
 
 f32 degrees_to_radians( f32 degrees )
 {
@@ -35,3 +41,4 @@ f32 find_angle_radians( const SDL_FRect* a, const SDL_FRect* b )
 	f32 opo = dist( b->y, a->y ); 
 	return atan2( opo, adj );
 }
+

@@ -2,9 +2,9 @@
 #define TEXTURES_H
 
 #include <SDL3/SDL.h>
-#include <SDL3_image/SDL_image.h>
+//#include <SDL3_image/SDL_image.h>
 #include "sys/global.h"
-#include "rects.h"
+#include "shapes.h"
 
 extern enum
 {

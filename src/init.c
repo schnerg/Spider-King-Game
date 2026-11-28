@@ -21,18 +21,29 @@ u0 print_SDL3_render_info()
 
 u0 init( State * state )
 {
-	printf("init_entity_manager\n");
 	srand( time( NULL ) );
  	init_app_info( &state->app_info );
-	SDL_Init( SDL_INIT_VIDEO );
-	SDL_SetHint(SDL_HINT_SHUTDOWN_DBUS_ON_QUIT, "1");
-	state->window = SDL_CreateWindow( "spiderking", SCREEN_WIDTH, SCREEN_HEIGHT, SDL_WINDOW_RESIZABLE | SDL_WINDOW_MAXIMIZED | SDL_WINDOW_HIGH_PIXEL_DENSITY);
-	SDL_SetDefaultTextureScaleMode(state->renderer, SDL_SCALEMODE_NEAREST);
+	
+	if( !SDL_Init( SDL_INIT_VIDEO ) )
+		die("could not init SDL! D:")
+	//SDL_SetHint(SDL_HINT_SHUTDOWN_DBUS_ON_QUIT, "1");
+	
+	state->window = SDL_CreateWindow( "spiderking", SCREEN_WIDTH, SCREEN_HEIGHT, SDL_WINDOW_RESIZABLE );
+	if( state->window == NULL )
+		die("could not create window! D:");
+	//SDL_SetDefaultTextureScaleMode(state->renderer, SDL_SCALEMODE_NEAREST);
 	print_SDL3_library_info();
 	print_SDL3_render_info();
-	state->renderer = SDL_CreateGPURenderer( NULL, state->window );
-	//state->renderer = SDL_CreateRenderer( state->window, NULL );
+	//state->renderer = SDL_CreateGPURenderer( NULL, state->window );
+	
+	state->renderer = SDL_CreateRenderer( state->window, NULL );
+	if( state->renderer == NULL )
+	{
+		printf( "%s\n", SDL_GetError() );
+		die("could not create renderer");
+	}
 	SDL_SetRenderLogicalPresentation( state->renderer, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX );
+
 	//SDL_SetRenderLogicalPresentation( state->renderer, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
 	SDL_HideCursor();	
 	init_entity_manager( &state->entity_manager );
@@ -46,7 +57,6 @@ u0 init( State * state )
 	
 	init_ttf( &state->fonts );
 	init_text( &state->message, "paused", WHITE, state->fonts.paragraph, state->renderer );
- 	init_inventory( &state->inventory );
 	//render_message( &state->text );
 	return;
 }

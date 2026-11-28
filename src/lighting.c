@@ -66,7 +66,9 @@ u0 upate_firelight( Entity_manager * em, Int_list * room_entities, f32 delta_tim
 u0 init_lighting( LightMap * lightmap, SDL_Renderer * renderer )
 {
 	lightmap->lightmap = SDL_CreateTexture( renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, SCREEN_WIDTH, SCREEN_HEIGHT );
-	lightmap->light_glow = load_texture( "src/include/assets/light.png", renderer );
+	lightmap->light_glow = load_texture( "assets/light.png", renderer );
+	SDL_SetTextureScaleMode( lightmap->lightmap, SDL_SCALEMODE_NEAREST);
+	SDL_SetTextureScaleMode( lightmap->light_glow, SDL_SCALEMODE_NEAREST);
 	SDL_SetTextureBlendMode( lightmap->lightmap, SDL_BLENDMODE_MOD );
 	return;
 }

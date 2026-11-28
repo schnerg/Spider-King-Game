@@ -5,7 +5,7 @@ u0 init_ttf( Fonts * fonts )
 {
 	if( !TTF_Init() )
 		die( "could not init ttf!" );
-	fonts->paragraph = TTF_OpenFont( "src/include/fonts/font.ttf", PARAGRAPH_FONT_SIZE );
+	fonts->paragraph = TTF_OpenFont( "assets/fonts/font.ttf", PARAGRAPH_FONT_SIZE );
 	return;
 }
 
